@@ -1195,9 +1195,10 @@ function viewMyOrders() {
       ${o.ownerEditedAt ? `<div class="owner-edited-tip">✎ 订单已被炊事员修改（${fmtDateTime(o.ownerEditedAt)}），请查看最新内容</div>` : ''}
       ${o.status === 'pending' && !o.selfOrder ? '<div class="mo-lock">这单是炊事员帮你点的，要修改请点「请求修改」；其他问题可以点「反馈」</div>' : ''}
       ${o.status === 'pending' && o.selfOrder && o.acceptedAt ? '<div class="mo-lock">炊事员已接单，要修改请点「请求修改」；其他问题可以点「反馈」</div>' : ''}
-      ${o.status !== 'pending' ? '<div class="mo-lock">炊事员已确认收款，要修改请点「请求修改」</div>' : ''}
+      ${o.status !== 'pending' ? '<div class="mo-lock">炊事员已确认收款，要修改请点「请求修改」；要取消请点「反馈」联系炊事员</div>' : ''}
       <div class="mo-actions">
         ${myOrderEditable(o) ? `<button type="button" class="btn btn-ghost btn-sm" onclick="startEditOrder('${o.id}')">✎ 修改订单</button>` : `<button type="button" class="btn btn-ghost btn-sm" onclick="openOrderModifyRequestModal('${o.id}')">✎ 请求修改</button>`}
+        ${myOrderCancellable(o) ? `<button type="button" class="btn btn-danger-ghost btn-sm" onclick="cancelMyOrder('${o.id}')">取消订单</button>` : ''}
         <button type="button" class="btn btn-ghost btn-sm btn-fb" onclick="openOrderFeedbackModal('${o.id}')">❗ 反馈</button>
       </div>
     </div>`;
@@ -1226,9 +1227,10 @@ function openMyOrdersModal() {
       ${o.ownerEditedAt ? `<div class="owner-edited-tip">✎ 订单已被炊事员修改（${fmtDateTime(o.ownerEditedAt)}），请查看最新内容</div>` : ''}
       ${o.status === 'pending' && !o.selfOrder ? '<div class="mo-lock">这单是炊事员帮你点的，要修改请点「请求修改」；其他问题可以点「反馈」</div>' : ''}
       ${o.status === 'pending' && o.selfOrder && o.acceptedAt ? '<div class="mo-lock">炊事员已接单，要修改请点「请求修改」；其他问题可以点「反馈」</div>' : ''}
-      ${o.status !== 'pending' ? '<div class="mo-lock">炊事员已确认收款，要修改请点「请求修改」</div>' : ''}
+      ${o.status !== 'pending' ? '<div class="mo-lock">炊事员已确认收款，要修改请点「请求修改」；要取消请点「反馈」联系炊事员</div>' : ''}
       <div class="mo-actions">
         ${myOrderEditable(o) ? `<button type="button" class="btn btn-ghost btn-sm" onclick="startEditOrder('${o.id}')">✎ 修改订单</button>` : `<button type="button" class="btn btn-ghost btn-sm" onclick="openOrderModifyRequestModal('${o.id}')">✎ 请求修改</button>`}
+        ${myOrderCancellable(o) ? `<button type="button" class="btn btn-danger-ghost btn-sm" onclick="cancelMyOrder('${o.id}')">取消订单</button>` : ''}
         <button type="button" class="btn btn-ghost btn-sm btn-fb" onclick="openOrderFeedbackModal('${o.id}')">❗ 反馈</button>
       </div>
     </div>`;
@@ -1252,6 +1254,43 @@ function myOrderEditable(o) {
   const cs = currentCustSession();
   if (!cs) return false;
   return myOrderMatch(o);
+}
+/* 客户自己取消订单：未收款的单都可以取消（已接单的会提醒并通知炊事员），已收款的不能自己取消 */
+function myOrderCancellable(o) {
+  if (!custSession || !o) return false;
+  if (o.status === 'paid') return false;
+  return myOrderMatch(o);
+}
+function cancelMyOrder(orderId) {
+  if (!custSession) return;
+  const o = db.orders.find((x) => x.id === orderId);
+  if (!o || !myOrderMatch(o)) return;
+  if (o.status === 'paid') { toast('这单已经收款，不能自己取消；请点「反馈」联系炊事员'); return; }
+  const cs = currentCustSession();
+  const acceptedTip = o.acceptedAt ? '\n炊事员已经接单了，取消后会立刻通知炊事员。' : '';
+  if (!confirm(`确定取消订单 #${o.orderNo || ''}（合计 ${fmt(o.total)}）吗？\n取消后炊事员会收到通知，这单会移入回收站。${acceptedTip}`)) return;
+  const now = bjISO();
+  const copy = JSON.parse(JSON.stringify(Object.assign({}, o, {
+    deletedAt: now, cancelledAt: now,
+    cancelledBy: custSession.id, cancelledByName: (cs && cs.name) || ''
+  })));
+  if (!Array.isArray(db.trashOrders)) db.trashOrders = [];
+  db.trashOrders = [copy].concat(db.trashOrders);
+  db.orders = db.orders.filter((x) => x.id !== orderId);
+  if (editingOrderId === orderId) {
+    editingOrderId = '';
+    clearOrderForm();
+    const csNow = currentCustSession();
+    if (csNow && !csNow.super) ui.form.customerIds = [csNow.id];
+  }
+  const hadModal = !!document.querySelector('#modalRoot .modal');
+  save();
+  render();
+  if (hadModal) openMyOrdersModal();
+  toast('订单已取消，已通知炊事员');
+  if (cloudConfigured()) { try { cloudPush(false); } catch (e) {} }
+  notifyDingOrderModified(o, '🚫 订单被取消了', '顾客取消了这单，已移入回收站');
+  notifyFeishuOrderModified(o, '🚫 订单被取消了', '顾客取消了这单，已移入回收站');
 }
 /* 炊事员接单：接单后客户就不能再修改自己的自助点单了 */
 function acceptOrderGroup(groupKey) {
@@ -1623,11 +1662,11 @@ function openTrashModal() {
         return `<div style="border:1.5px solid #e6e2d8;border-radius:12px;padding:11px 13px;background:#fff">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
             <strong style="font-size:16px">${esc(o.customerName || '顾客')} · ${fmt(Number(o.total) || 0)}</strong>
-            <span style="font-size:13px;font-weight:700;color:#6b786f">${esc(o.deliverAt ? deliverText(o.deliverAt).replace(' 00:00', '') : '')}</span>
+            <span style="display:flex;gap:6px;align-items:center">${o.cancelledAt ? '<span class="badge" style="background:#f7e5e2;color:#b5483a;border-color:#e5b9b3">顾客取消</span>' : ''}<span style="font-size:13px;font-weight:700;color:#6b786f">${esc(o.deliverAt ? deliverText(o.deliverAt).replace(' 00:00', '') : '')}</span></span>
           </div>
           <div style="font-size:14px;color:#33433a;margin-top:5px;line-height:1.55">${(o.items || []).map((it) => { const f = itemFlavorOf(it, o); return `${esc(it.name)}×${it.qty}${f ? '（' + esc(f) + '）' : ''}`; }).join('、')}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px">
-            <span style="font-size:12px;color:#8a938d;font-weight:600">${dtTxt ? '删于 ' + dtTxt : ''}</span>
+            <span style="font-size:12px;color:#8a938d;font-weight:600">${dtTxt ? (o.cancelledAt ? '取消于 ' : '删于 ') + dtTxt : ''}</span>
             <div style="display:flex;gap:8px">
               <button type="button" class="btn btn-primary btn-sm" onclick="restoreTrashOrder('${o.id}')">恢复</button>
               <button type="button" class="btn btn-ghost btn-sm" style="color:#b5483a;border-color:#e5b9b3" onclick="hardDeleteTrashOrder('${o.id}')">彻底删除</button>
