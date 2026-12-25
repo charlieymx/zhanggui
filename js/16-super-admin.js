@@ -1,15 +1,58 @@
 /* super 账号管理、设置视图 */
 /* ===== super 账号后台管理（必须登录云同步后才能管理） ===== */
-function superAdminHTML() { // 定义函数 super 账号 Admin HTML
+/* ===== 账号管理：顾客账号（账号名称 / 密码）+ super 账号（必须登录云同步后才能管理） ===== */
+function customerAccountRowHTML(c) { // 定义函数 顾客账号行 HTML
+  const acc = customerLoginAccount(c); // 当前登录账号
+  const pwd = customerLoginPassword(c); // 当前登录密码
+  return `<div class="row-item acct-item">
+    <div class="row-main">
+      <div class="row-title">${esc(c.name)}</div>
+      <div class="acct-fields">
+        <label class="acct-field"><span>账号</span><input id="caAcc_${esc(c.id)}" type="text" value="${esc(acc)}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30"></label>
+        <label class="acct-field"><span>密码</span><input id="caPwd_${esc(c.id)}" type="text" value="${esc(pwd)}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30"></label>
+      </div>
+    </div>
+    <div class="row-actions"><button type="button" class="btn btn-primary btn-sm" onclick="saveCustomerAccount('${esc(c.id)}')">保存</button></div>
+  </div>`;
+} // 结束当前代码块
+function saveCustomerAccount(cid) { // 定义函数 保存 顾客账号
+  if (!cloudConfigured() || cloudCfg.role !== 'owner') { toast('请先用炊事员密码登录云端'); return; } // 仅云端登录的炊事员可以管理账号
+  const c = db.customers.find((x) => x.id === cid); // 找到当前顾客
+  if (!c) return; // 顾客不存在
+  const accEl = document.getElementById('caAcc_' + cid); // 账号输入框
+  const pwdEl = document.getElementById('caPwd_' + cid); // 密码输入框
+  const acc = String(accEl ? accEl.value : '').trim().replace(/\s+/g, ''); // 账号名称（去掉空白）
+  const pwd = String(pwdEl ? pwdEl.value : '').trim().toLowerCase(); // 密码（统一小写）
+  if (!acc) { toast('请填写账号名称'); return; } // 账号不能为空
+  if (acc.length > 30) { toast('账号名称最多 30 个字'); return; } // 账号长度限制
+  if (!/^[a-z0-9]{4,30}$/.test(pwd)) { toast('密码只能用 4～30 位小写字母或数字'); return; } // 密码格式限制
+  const lowAcc = acc.toLowerCase(); // 账号统一比较小写
+  if (db.customers.some((o) => o.id !== cid && customerLoginAccount(o).toLowerCase() === lowAcc)) { toast('这个账号名称已被其他顾客使用'); return; } // 账号不能重复
+  if (db.customers.some((o) => o.id !== cid && customerLoginPassword(o).toLowerCase() === pwd)) { toast('这个密码已被其他顾客使用，请换一个'); return; } // 密码不能重复
+  if (superAllLoginNames().some((x) => x.name === pwd)) { toast('这个密码和某个 super 账号登录名重复，请换一个'); return; } // 不能和 super 登录名冲突
+  if (pwd === 'test1') { toast('这个密码是保留测试密码，请换一个'); return; } // 保留测试密码不可用
+  const defAcc = String(c.name || '').trim(); // 默认账号名称 = 姓名
+  const defPwd = (nameInitials(c.name) + CUSTOMER_MODE_DIGIT).toLowerCase(); // 默认密码 = 拼音首字母+6
+  if (acc === defAcc) delete c.account; else c.account = acc; // 和默认一致就不单独存覆盖值
+  if (pwd === defPwd) delete c.password; else c.password = pwd; // 和默认一致就不单独存覆盖值
+  save(); // 保存到本机并自动云同步
+  render(); // 重新渲染设置页
+  toast('已保存「' + (c.name || acc) + '」的账号和密码'); // 提示保存成功
+} // 结束当前代码块
+function superAdminHTML() { // 定义函数 账号管理 HTML
+  const custRows = db.customers.map((c) => customerAccountRowHTML(c)).join(''); // 顾客账号列表
   const rows = SUPER_ACCOUNTS.map((sid) => { // 定义常量 行（箭头函数）
     const sum = superPermSummary(sid); // 定义常量 sum，值为 super 账号 权限 汇总
     const loginName = superLoginName(sid); // 定义常量 登录 名称，值为 super 账号 登录 名称
-    return `<div class="row-item"><div class="row-main"><div class="row-title">${esc(loginName)}${loginName !== sid ? `<span class="summary-hint" style="font-weight:500">（账号位：${esc(sid)}）</span>` : ''}</div><div class="row-sub">可点单：${esc(sum.text)}</div></div><div class="row-actions"><button type="button" class="btn btn-ghost btn-sm" onclick="openSuperRenameModal('${sid}')">改名</button><button type="button" class="btn btn-ghost btn-sm" onclick="openSuperPermModal('${sid}')">给谁点单</button></div></div>`; // 返回 `<div class="行-菜品条目"><div cla…
+    return `<div class="row-item"><div class="row-main"><div class="row-title">${esc(loginName)}${loginName !== sid ? `<span class="summary-hint" style="font-weight:500"></span>` : ''}</div><div class="row-sub">可点单：${esc(sum.text)}</div></div><div class="row-actions"><button type="button" class="btn btn-ghost btn-sm" onclick="openSuperRenameModal('${sid}')">改名</button><button type="button" class="btn btn-ghost btn-sm" onclick="openSuperPermModal('${sid}')">给谁点单</button></div></div>`; // 返回 super 账号行
   }).join(''); // 处理 }).join('');
-  /* 以下多行模板生成「super 账号 Admin HTML」的页面 HTML 结构 */
+  /* 以下多行模板生成「账号管理」的页面 HTML 结构 */
   return `<section class="panel" id="superSection" style="margin-bottom:16px">
-    <div class="panel-title"><h2>super 账号（super1～super5）</h2></div>
-    <div class="summary-hint" style="margin-bottom:10px">super 账号是代点员：在客户模式里替顾客点单、发给炊事员，订单会标注「from 账号名」。可以改每个账号的登录名（也就是密码），也可以设置它能替哪些顾客点单；改完自动云同步。</div>
+    <div class="panel-title"><h2>账号管理</h2></div>
+    <div class="summary-hint" style="margin-bottom:10px"></div>
+    <div class="panel-title" style="margin-top:4px"><h3>顾客账号</h3></div>
+    <div class="table-card">${custRows || '<div class="empty">还没有顾客</div>'}</div>
+    <div class="panel-title" style="margin-top:18px"><h3>super 账号</h3></div>
     <div class="table-card">${rows}</div>
   </section>`;
 } // 结束当前代码块
@@ -25,7 +68,7 @@ function openSuperRenameModal(slot) { // 定义函数 打开 super 账号 Rename
         <label>登录名（客户模式里输入它就能进入这个超级账号）</label>
         <input id="superRenameInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cur)}" placeholder="2~20 位小写字母或数字">
       </div>
-      <div class="summary-hint">只能用 2～20 位小写字母 / 数字，不能和其他 super 账号或客户密码重复。保存后自动同步到云端。</div>
+      <div class="summary-hint"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" onclick="closeModal()">取消</button>
         <button type="button" class="btn btn-primary" onclick="saveSuperRename('${slot}')">保存</button>
@@ -40,7 +83,7 @@ function saveSuperRename(slot) { // 定义函数 保存 super 账号 Rename
   if (!/^[a-z0-9]{2,20}$/.test(n)) { toast('登录名只能用 2～20 位小写字母或数字'); return; } // 如果 !/^[a-z0-9] 2,20 /.test n 轻提示 '登录… 则执行
   const clash = superAllLoginNames().find((x) => x.slot !== slot && x.name === n); // 定义常量 clash（箭头函数）
   if (clash) { toast('这个登录名已被其他 super 账号使用'); return; } // 如果 clash 轻提示 '这个登录名已被其他 super 账号 账号使… 则执行
-  if (db.customers.some((c) => (nameInitials(c.name) + CUSTOMER_MODE_DIGIT) === n)) { toast('这个登录名和某位客户的密码重复，请换一个'); return; } // 如果 db.顾客列表.some c => 名称Initials c.名称… 则执行
+  if (db.customers.some((c) => customerLoginPassword(c).toLowerCase() === n)) { toast('这个登录名和某位顾客的密码重复，请换一个'); return; } // 如果 db.顾客列表.some c => 名称Initials c.名称… 则执行
   const st = ensureSettings(); // 定义常量 st，值为 确保 设置
   if (n === slot) delete st['superName_' + slot]; else st['superName_' + slot] = n; // 如果 n 等于 slot 则执行
   save(); // 保存数据到本地并安排同步
@@ -62,7 +105,7 @@ function openSuperPermModal(sid) { // 定义函数 打开 super 账号 权限 �
   <div class="modal-mask" onclick="if(event.target===this) closeModal()">
     <div class="modal" role="dialog" aria-modal="true" aria-label="super 账号管理" style="max-width:520px">
       <div class="modal-head"><h3>${esc(sid)} 可以给谁点单</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
-      <div class="summary-hint" style="margin-bottom:8px">点名字选中 / 取消（可多选），保存后自动同步到云端。</div>
+      <div class="summary-hint" style="margin-bottom:8px"></div>
       <div id="superPermBody">${superPermBodyHTML()}</div>
       <div style="display:flex;gap:8px;margin-bottom:12px">
         <button type="button" class="btn btn-ghost btn-sm" onclick="superPermAll(true)">全选</button>
@@ -105,7 +148,7 @@ function viewSettings() { // 定义函数 视图 设置
   <section class="panel" style="margin-bottom:16px">
     <div class="panel-title"><h2>应用名称</h2></div>
     ${srow('显示名称（最多 20 个字）', `<input id="appNameInput" type="text" maxlength="20" value="${esc(appName())}" placeholder="${esc(APP_NAME_DEFAULT)}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveAppNameInput();}" style="flex:1;min-width:0;border:1px solid #e3dccb;border-radius:10px;padding:9px 11px;font-size:14px"><button type="button" class="btn btn-primary btn-sm" onclick="saveAppNameInput()">保存</button>`)}
-    <div class="summary-hint">显示在页面标题、顶部品牌和导出文件名中。只有炊事员登录云端后可修改并同步到其他设备；顾客与 super 账号只读。</div>
+    <div class="summary-hint"></div>
   </section>`;
 
   /* 以下多行模板生成「视图 设置」的页面 HTML 结构 */
@@ -157,8 +200,8 @@ function viewSettings() { // 定义函数 视图 设置
   const notifyHTML = `
   <section class="panel" style="margin-bottom:16px">
     <div class="panel-title"><h2>消息通知</h2></div>
-    ${srow('飞书机器人 Webhook', `<span class="summary-hint" style="flex:1">已保存在 Supabase 服务器端（FEISHU_WEBHOOK），不再放在前端或云端账本里。</span><button type="button" class="btn btn-ghost btn-sm" onclick="testFeishuNotify()">发送测试</button>`)}
-    <div class="summary-hint" style="margin-top:4px">顾客或 super 账号提交新单、修改订单、请求修改或取消订单时，由 Edge Function 服务器转发飞书通知。如需更换 Webhook，请到 Supabase 项目 → Edge Functions → Secrets 修改 FEISHU_WEBHOOK。</div>
+    ${srow('飞书机器人 Webhook', `<span class="summary-hint" style="flex:1"></span><button type="button" class="btn btn-ghost btn-sm" onclick="testFeishuNotify()">发送测试</button>`)}
+    <div class="summary-hint" style="margin-top:4px"></div>
   </section>`;
 
   /* 以下多行模板生成「视图 设置」的页面 HTML 结构 */
@@ -182,7 +225,7 @@ function viewSettings() { // 定义函数 视图 设置
     { key: 'cloud', label: '云端同步', html: cloudSettingsHTML() } // 处理 { 键: '云端', label: '云端同步', HTML:…
   ]; // 处理 ];
   if (canEditAppName()) sections.unshift({ key: 'app', label: '应用名称', html: appHTML }); // 仅主人可编辑
-  if (cloudConfigured()) sections.push({ key: 'super', label: 'super账号', html: superAdminHTML() }); // 如果 云端Configured sections.推送 键: 'supe… 则执行
+  if (cloudConfigured()) sections.push({ key: 'super', label: '账号管理', html: superAdminHTML() }); // 账号管理（顾客账号 + super 账号）
   sections.push({ key: 'offline', label: '离线版', html: offlineHTML }); // 向数组追加元素
   sections.push({ key: 'format', label: '格式配置', html: formatConfigPanelHTML() }); // 向数组追加元素
 
@@ -191,14 +234,17 @@ function viewSettings() { // 定义函数 视图 设置
   /* 以下多行模板生成「视图 设置」的页面 HTML 结构 */
   return `
   <div class="page-head"><h1>设置</h1></div>
-  <div class="settings-picker ${ui.settingsMenuOpen ? 'open' : ''}">
-    <button type="button" class="settings-picker-btn" onclick="toggleSettingsPicker()" aria-expanded="${ui.settingsMenuOpen ? 'true' : 'false'}">
-      <span class="settings-picker-label">设置分类 · ${esc(cur.label)}</span>
-      <span class="settings-picker-arrow">▾</span>
-    </button>
-    <div class="settings-picker-list">
-      ${sections.map((x) => `<button type="button" class="settings-picker-item ${x.key === cur.key ? 'active' : ''}" onclick="setSettingsSection('${x.key}')">${x.label}</button>`).join('')}
-    </div>
+  <div class="settings-accordion">
+    ${sections.map((x) => {
+      const open = ui.settingsMobileOpen === x.key; // 手机端当前分类是否展开
+      return `<section class="settings-acc-item${open ? ' open' : ''}">
+        <button type="button" class="settings-acc-head" onclick="toggleSettingsAcc('${x.key}')" aria-expanded="${open ? 'true' : 'false'}">
+          <span class="settings-acc-title">${x.label}</span>
+          <span class="settings-acc-arrow">▾</span>
+        </button>
+        <div class="settings-acc-body">${open ? x.html : ''}</div>
+      </section>`;
+    }).join('')}
   </div>
   <div class="dish-menu settings-menu">
     <div class="settings-side">
@@ -210,8 +256,14 @@ function viewSettings() { // 定义函数 视图 设置
   </div>`;
 } // 结束当前代码块
 
+function toggleSettingsAcc(key) { // 定义函数 手机端展开/收起设置分类
+  ui.settingsMobileOpen = (ui.settingsMobileOpen === key) ? '' : key; // 点同一个收起，点别的展开
+  ui.settingsSection = key; // 同步桌面端选中的分类
+  render(); // 重新渲染当前视图
+} // 结束当前代码块
 function setSettingsSection(key) { // 定义函数 设置 设置 Section
   ui.settingsSection = key; // 更新 ui.settings Section：键
+  ui.settingsMobileOpen = key; // 手机端也展开对应分类
   ui.settingsMenuOpen = false; // 更新 ui.settings Menu 打开：false
   render(); // 重新渲染当前视图
 } // 结束当前代码块

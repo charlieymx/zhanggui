@@ -515,7 +515,7 @@ function cloudSettingsHTML() {
         </div>
       </div>
     </div>
-    <div class="summary-hint" style="margin-top:6px">密码只用于向 Supabase Edge Function 验证，网页源码和云端账本里都不保存密码与数据库密钥。</div>
+    <div class="summary-hint" style="margin-top:6px"></div>
     ${st.status === 'err' ? `<div class="data-status warn" style="margin-top:12px">${esc(st.msg)}</div>` : ''}
   </section>`;
   }

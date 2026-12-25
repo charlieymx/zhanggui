@@ -28,7 +28,7 @@ function csvWrapSections(bodyLines) { // 定义函数 CSV Wrap Sections
 } // 结束当前代码块
 const CSV_PART_HEADERS = { // 定义常量 CSV PART HEADERS 对象
   settings: ['键', '值'], // 属性 设置：列表数据
-  customers: ['编号', '姓名', '备注', '电话'], // 属性 顾客列表：列表数据
+  customers: ['编号', '姓名', '备注', '电话', '账号', '密码'], // 属性 顾客列表：列表数据
   dishes: ['编号', '菜名', '单价', '分类', '常用(1是0否)'], // 处理 菜品列表: ['编号', '菜名', '单价', '分类', …
   flavors: ['编号', '口味名称'], // 属性 口味列表：列表数据
   orders: ['订单ID', '订单号', '顾客ID', '顾客姓名', '状态', '应收', '实收', '下单时间', '收款时间', '配送时间', '整单备注', '自助点单(1是0否)', '下单账号', '反馈', '接单时间', '炊事员修改时间'], // 处理 订单列表: ['订单ID', '订单号', '顾客ID', '…
@@ -39,7 +39,7 @@ const CSV_PART_HEADERS = { // 定义常量 CSV PART HEADERS 对象
 }; // 结束回调或链式调用
 const CSV_HEAD_TO_KEY = { // 定义常量 CSV HEAD TO 键 对象
   '键':'key', '值':'value', '编号':'id', 'ID':'id', 'id':'id', 'key':'key', 'value':'value', 'text':'text', // 处理 '键':'键', '值':'值', '编号':'ID', 'I…
-  '姓名':'name', '菜名':'name', '口味名称':'text', '口味':'remark', '备注':'note', '整单备注':'remark', '电话':'phone', // 处理 '姓名':'名称', '菜名':'名称', '口味名称':'文…
+  '姓名':'name', '菜名':'name', '口味名称':'text', '口味':'remark', '备注':'note', '整单备注':'remark', '电话':'phone', '密码':'password', // 处理 '姓名':'名称', '菜名':'名称', '口味名称':'文…
   '购买商家':'shop', 'shop':'shop', '自助点单(1是0否)':'selfOrder', '自助点单':'selfOrder', '下单账号':'orderBy', '账号':'account', '反馈':'feedback', '接单时间':'acceptedAt', '炊事员修改时间':'ownerEditedAt', // 处理 '购买商家':'商家', '商家':'商家', '自助点单(1…
   '支出日期':'payDate', '配送日期':'deliverDate', '商家':'shop', '预计金额':'expected', '实付金额':'amount', '支付方式':'method', '删除时间':'deletedAt', // 处理 '支出日期':'收款日期', '配送日期':'配送日期', '…
   '单价':'price', '分类':'category', '常用(1是0否)':'star', 'star':'star', 'price':'price', 'category':'category', // 处理 '单价':'价格', '分类':'category', '常用…
@@ -66,7 +66,7 @@ function dataToCSV(data, parts) { // 定义函数 数据 To CSV
   if (p.customers) { // 如果 p.customers 存在 则执行
     lines.push('#顾客'); // 向数组追加元素
     lines.push(csvRow(CSV_PART_HEADERS.customers)); // 向数组追加元素
-    (d.customers || []).forEach((c) => lines.push(csvRow([c.id, c.name, c.note || '', c.phone || '']))); // 遍历数组逐项处理
+    (d.customers || []).forEach((c) => lines.push(csvRow([c.id, c.name, c.note || '', c.phone || '', c.account || '', c.password || '']))); // 遍历数组逐项处理
     lines.push(''); // 向数组追加元素
   } // 结束当前代码块
   if (p.dishes) { // 如果 p.dishes 存在 则执行
@@ -186,7 +186,7 @@ function csvToData(text) { // 定义函数 CSV To 数据
   } // 结束当前代码块
   if (sections['顾客']) { // 如果 sections['顾客'] 则执行
     present.push('顾客'); // 向数组追加元素
-    payload.customers = (toObjs(sections['顾客'], '顾客') || []).map((r) => ({ id: r.id, name: r.name, note: r.note || '', phone: r.phone || '' })); // 逐项转换生成新数组
+    payload.customers = (toObjs(sections['顾客'], '顾客') || []).map((r) => { const o = { id: r.id, name: r.name, note: r.note || '', phone: r.phone || '' }; if (r.account) o.account = String(r.account).trim(); if (r.password) o.password = String(r.password).trim().toLowerCase(); return o; }); // 逐项转换生成新数组
   } // 结束当前代码块
   if (sections['菜品']) { // 如果 sections['菜品'] 则执行
     present.push('菜品'); // 向数组追加元素

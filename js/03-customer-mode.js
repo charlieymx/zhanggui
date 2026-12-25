@@ -17,6 +17,15 @@ function superLoginName(slot) { // 定义函数 super 账号 登录 名称
   return n || slot; // 返回 n || slot
 } // 结束当前代码块
 function superAllLoginNames() { return SUPER_ACCOUNTS.map((slot) => ({ slot, name: superLoginName(slot) })); } // 定义函数 super 账号 全部 登录 Names
+/* 顾客登录账号与密码：可在「设置 → 账号管理」里单独设置；未设置时沿用 姓名 / 姓名拼音首字母+6 */
+function customerLoginAccount(c) { // 定义函数 顾客 登录 账号
+  const a = String(c && c.account || '').trim(); // 读取顾客自定义账号
+  return a || String(c && c.name || '').trim(); // 未设置时默认用姓名
+} // 结束当前代码块
+function customerLoginPassword(c) { // 定义函数 顾客 登录 密码
+  const p = String(c && c.password || '').trim().toLowerCase(); // 读取顾客自定义密码
+  return p || (nameInitials(c && c.name || '') + CUSTOMER_MODE_DIGIT); // 未设置时默认用拼音首字母+6
+} // 结束当前代码块
 function superSlotFromLogin(raw) { // 定义函数 super 账号 Slot From 登录
   const r = String(raw || '').trim().toLowerCase(); // 定义常量 r，值为 String
   const hit = superAllLoginNames().find((x) => x.name === r); // 定义常量 hit（箭头函数）
@@ -365,7 +374,7 @@ function openOrderFeedbackModal(orderId) { // 定义函数 打开 订单 反馈 
         <label>要跟炊事员说什么？</label>
         <textarea id="orderFbInput" rows="4" placeholder="比如：这单少写了一个菜 / 想改一下配送时间 / 点错了想取消" style="width:100%;border:1.5px solid #d8d2c4;border-radius:10px;padding:10px 12px;font-size:15px;resize:vertical"></textarea>
       </div>
-      <div class="summary-hint">提交后炊事员会在订单上看到红色感叹号标注。</div>
+      <div class="summary-hint"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" onclick="openMyOrdersModal()">返回我的订单</button>
         <button type="button" class="btn btn-primary" onclick="saveOrderFeedback('${o.id}')">发送反馈</button>
@@ -386,7 +395,7 @@ function openOrderModifyRequestModal(orderId) { // 定义函数 打开 订单 Mo
         <label>想怎么改？跟炊事员说一下</label>
         <textarea id="orderFbInput" rows="4" placeholder="比如：鸡蛋饼改成 2 份 / 不要辣 / 配送时间改晚一点" style="width:100%;border:1.5px solid #d8d2c4;border-radius:10px;padding:10px 12px;font-size:15px;resize:vertical"></textarea>
       </div>
-      <div class="summary-hint">发出后炊事员会在订单上看到红色感叹号，给你开修改权限后你就能直接改。</div>
+      <div class="summary-hint"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" onclick="openMyOrdersModal()">返回我的订单</button>
         <button type="button" class="btn btn-primary" onclick="saveOrderModifyRequest('${o.id}')">发送修改请求</button>

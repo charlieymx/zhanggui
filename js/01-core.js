@@ -57,11 +57,10 @@ function appName() { // 当前应用名称（默认「订单管理」）
   const s = ensureSettings();
   return String(s.appName || '').trim() || APP_NAME_DEFAULT;
 }
-/* 应用名称属于主人设置：仅在炊事员/本地主人模式下可编辑，客户与 super 账号只读 */
+/* 应用名称只有云端已登录的炊事员（owner）可以改；其他端只读，但会同步云端最新名称 */
 function canEditAppName() {
   if (typeof custSession !== 'undefined' && custSession) return false;
-  if (typeof cloudCfg !== 'undefined' && cloudCfg && cloudCfg.token && cloudCfg.role && cloudCfg.role !== 'owner') return false;
-  return true;
+  return !!(typeof cloudCfg !== 'undefined' && cloudCfg && cloudCfg.token && cloudCfg.role === 'owner');
 }
 function applyAppName() {
   const name = appName();
@@ -76,7 +75,7 @@ function applyAppName() {
   } catch (e) {}
 }
 function setAppName(v) {
-  if (!canEditAppName()) { toast('只有炊事员可以修改应用名称'); return false; }
+  if (!canEditAppName()) { toast('请先用炊事员密码登录云端后再修改应用名称'); return false; }
   const name = String(v || '').trim().slice(0, 20) || APP_NAME_DEFAULT;
   const s = ensureSettings();
   s.appName = name;
@@ -134,6 +133,7 @@ const ui = { // 定义常量 ui 对象
   weekOffset: 0, // 属性 周 Offset：数值 0
   settingsSection: 'receipt', // 属性 设置 Section：receipt
   settingsMenuOpen: false, // 属性 设置 Menu 打开：false
+  settingsMobileOpen: '', // 属性 手机端设置当前展开的分类
   settingsSideCollapsed: false, // 属性 设置 Side Collapsed：false
   calMonth: null, // 属性 cal 月：null
   customRange: null, // 属性 custom 区间：null

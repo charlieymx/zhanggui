@@ -33,6 +33,7 @@ function render() { // 定义函数 渲染
   if (ui.view === 'dishes' || ui.view === 'customers' || ui.view === 'remarks' || ui.view === 'expense') { // 如果 ui.view 等于 dishes，或 ui.view 等于 customers，或 ui.view … 则执行
     ui.settingsSection = ui.view; // 更新 ui.settings Section：ui.视图
     ui.settingsSideCollapsed = (ui.view === 'dishes' || ui.view === 'expense'); // 更新 ui.settings Side Collapsed：(ui.视图 === '菜品列表' || ui.视图 ==…
+    ui.settingsMobileOpen = ui.settingsSection; // 手机端直接展开对应分类
     ui.view = 'settings'; // 更新 ui.view：settings
     try { if (location.hash !== '#settings') history.replaceState(null, '', '#settings'); } catch (e) {} // 异常保护：尝试执行
   } // 结束当前代码块

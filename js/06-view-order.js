@@ -55,7 +55,7 @@ function viewOrder() { // 定义函数 视图 订单
           ? (() => {
               if (editingOrderId) {
                 const c = db.customers.find((x) => x.id === f.customerIds[0]);
-                return `<div class="cust-list"><span class="cust-locked"><span class="avatar">${esc(initial(c ? c.name : ''))}</span><span>${esc(c ? c.name : '')}</span></span></div><div class="summary-hint" style="margin-top:8px">正在修改订单：只能改这一单的顾客；想改别人的单请先取消修改。</div>`;
+                return `<div class="cust-list"><span class="cust-locked"><span class="avatar">${esc(initial(c ? c.name : ''))}</span><span>${esc(c ? c.name : '')}</span></span></div><div class="summary-hint" style="margin-top:8px"></div>`;
               }
               const allowed = superAllowedCustomers(cs.id);
               if (!allowed.length) return `<div class="empty"><strong>暂时没有可点单的顾客</strong>请让老板在后台（登录云同步后的设置页）给 ${esc(cs.name)} 开通可点单的顾客。</div>`;
@@ -63,12 +63,12 @@ function viewOrder() { // 定义函数 视图 订单
               <button type="button" class="cust-pill ${f.customerIds.includes(c.id) ? 'active' : ''}" onclick="selectCustomer('${c.id}')">
                 <span class="avatar">${esc(initial(c.name))}</span><span>${esc(c.name)}</span>
               </button>`).join('')}</div>
-              <div class="summary-hint" style="margin-top:8px">可以多选，给几个人一起点；订单会分别记到他们名下。</div>`;
+              <div class="summary-hint" style="margin-top:8px"></div>`;
             })()
           : cs
           ? `<div class="cust-list"><span class="cust-locked"><span class="avatar">${esc(initial(cs.name))}</span><span>${esc(cs.name)}</span></span></div>`
           : editingOrder
-          ? (() => { const c = db.customers.find((x) => x.id === editingOrder.customerId); return `<div class="cust-list"><span class="cust-locked"><span class="avatar">${esc(initial(c ? c.name : ''))}</span><span>${esc(c ? c.name : '')}</span></span></div><div class="summary-hint" style="margin-top:8px">正在修改这一单：顾客已锁定。</div>`; })()
+          ? (() => { const c = db.customers.find((x) => x.id === editingOrder.customerId); return `<div class="cust-list"><span class="cust-locked"><span class="avatar">${esc(initial(c ? c.name : ''))}</span><span>${esc(c ? c.name : '')}</span></span></div><div class="summary-hint" style="margin-top:8px"></div>`; })()
           : (hasCustomers
           ? `<div class="cust-list">${db.customers.map((c) => `
               <button type="button" class="cust-pill ${f.customerIds.includes(c.id) ? 'active' : ''}" onclick="selectCustomer('${c.id}')">
@@ -533,7 +533,7 @@ function renderDeliverCalendarModal() { // 定义函数 渲染 配送 Calendar �
       </div>
       <div class="cal-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
       <div class="cal-grid">${cells}</div>
-      <div class="cal-hint">可选明天及以后的日期</div>
+      <div class="cal-hint"></div>
     </div>
   </div>`;
 } // 结束当前代码块

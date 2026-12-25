@@ -143,6 +143,15 @@ function charInitial(ch) {
   return '';
 }
 function nameInitials(name) { return Array.from(String(name || '')).map(charInitial).join(''); }
+/* 顾客登录账号 / 密码：可由炊事员在「账号管理」里单独设置，未设置时沿用 姓名 / 拼音首字母+6 */
+function customerAccount(c) {
+  const a = String((c && c.account) || '').trim().toLowerCase();
+  return a || String((c && c.name) || '').trim().toLowerCase();
+}
+function customerPwd(c) {
+  const p = String((c && c.password) || '').trim().toLowerCase();
+  return p || (nameInitials(c && c.name) + '6');
+}
 function superLoginName(st, slot) {
   const n = String((st && st['superName_' + slot]) || '').trim().toLowerCase();
   return n || slot;
@@ -184,6 +193,12 @@ function filterForAuth(data, auth) {
     copy.superPerms = {};
   }
   copy.expenses = [];
+  copy.customers = copy.customers.map((c) => { // 登录凭据只给主人，顾客和 super 不返回
+    const x = Object.assign({}, c);
+    delete x.account;
+    delete x.password;
+    return x;
+  });
   return copy;
 }
 
@@ -323,33 +338,41 @@ Deno.serve(async (req) => {
   try {
     if (action === 'health') return json({ ok: true, hasOwner: !!OWNER_PASS, hasSecret: !!TOKEN_SECRET, hasFeishu: !!FEISHU_WEBHOOK, hasService: !!SERVICE, mode: 'multi-table' });
 
-    /* 顾客登录：验证密码，返回签名令牌 + 裁剪后的数据 */
+    /* 顾客登录：验证账号/密码，返回签名令牌 + 裁剪后的数据 */
     if (action === 'login') {
       const raw = normPwd(body.pwd || body.password || '');
       if (!raw) return json({ ok: false, error: '请输入密码' }, 400);
       const data = await loadLedger();
       const st = data.settings || {};
       const customers = Array.isArray(data.customers) ? data.customers : [];
+      const acc = String(body.account || '').trim().toLowerCase();
       const superSlot = superSlotFromLogin(st, raw);
       const isTest = raw === 'test1';
-      const m = (!superSlot && !isTest) ? raw.match(/^([a-z]+)([0-9])$/) : null;
-      if (!superSlot && !isTest && (!m || m[2] !== '6')) return json({ ok: false, error: '密码不对，请再试一次' }, 401);
       let cust = null;
-      if (superSlot) {
+      if (acc) {
+        const superHit = SUPER_ACCOUNTS.find((slot) => slot === acc || superLoginName(st, slot) === acc);
+        if (superHit && raw === superLoginName(st, superHit)) {
+          cust = { id: superHit, name: superLoginName(st, superHit), super: true };
+        } else if ((acc === 'test1' || acc === 'test01') && isTest) {
+          const hit = customers.find((c) => c.name === 'test1');
+          cust = { id: hit ? hit.id : 'test01', name: 'test1', super: false };
+        } else {
+          const hit = customers.find((c) => {
+            const names = [customerAccount(c), String(c.name || '').trim().toLowerCase(), String(c.id || '').trim().toLowerCase(), nameInitials(c.name), customerPwd(c).replace(/[0-9]+$/, '')];
+            return names.indexOf(acc) >= 0 && customerPwd(c) === raw;
+          });
+          if (hit) cust = { id: hit.id, name: hit.name, super: false };
+        }
+        if (!cust) return json({ ok: false, error: '链接里的账号和密码不匹配' }, 401);
+      } else if (superSlot) {
         cust = { id: superSlot, name: superLoginName(st, superSlot), super: true };
       } else if (isTest) {
         const hit = customers.find((c) => c.name === 'test1');
         cust = { id: hit ? hit.id : 'test01', name: 'test1', super: false };
       } else {
-        const hit = customers.find((c) => nameInitials(c.name) === m[1]);
+        const hit = customers.find((c) => customerPwd(c) === raw);
         if (!hit) return json({ ok: false, error: '密码不对，请再试一次' }, 401);
         cust = { id: hit.id, name: hit.name, super: false };
-      }
-      const acc = String(body.account || '').trim().toLowerCase();
-      if (acc) {
-        const allowed = [cust.name, cust.id, nameInitials(cust.name), cust.super ? cust.id : '', cust.super ? superLoginName(st, cust.id) : '']
-          .filter(Boolean).map((x) => String(x).toLowerCase());
-        if (allowed.indexOf(acc) < 0 && acc !== raw.replace(/[0-9]+$/, '')) return json({ ok: false, error: '链接里的账号和密码不匹配' }, 401);
       }
       const claims = { id: cust.id, name: cust.name, super: !!cust.super, exp: Date.now() + 30 * 24 * 3600 * 1000 };
       const token = await signToken(claims);

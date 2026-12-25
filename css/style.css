@@ -49,6 +49,12 @@ h1,h2,h3{margin:0} /* 样式：h1,h2,h3，包含 外边距 */
 .panel{background:#fffdf8;border:1px solid #e8e1d2;border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(32,48,42,.03)} /* 样式：内容面板（.panel），包含 背景、边框、圆角、内边距、阴影 */
 .panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px} /* 样式：内容面板（.panel-title），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、下外边距 */
 .panel-title h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px} /* 样式：内容面板 h2（.panel-title h2），包含 外边距、字号、字重、显示方式、交叉轴对齐、元素间距 */
+.panel-title h3{margin:0;font-size:15px;font-weight:700;color:#20302a} /* 样式：内容面板 h3（.panel-title h3），包含 外边距、字号、字重、文字颜色 */
+.acct-item{align-items:flex-start;flex-wrap:wrap} /* 样式：账号管理行，窄屏自动换行 */
+.acct-fields{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap} /* 样式：顾客账号输入区 */
+.acct-field{display:flex;align-items:center;gap:5px;font-size:13px;color:#33443b;flex:1;min-width:150px} /* 样式：顾客账号字段 */
+.acct-field span{flex:0 0 auto;font-weight:600;white-space:nowrap} /* 样式：顾客账号字段标签 */
+.acct-field input{flex:1;min-width:0;border:1px solid #e3dccb;border-radius:9px;padding:7px 9px;font-size:13px;background:#fff} /* 样式：顾客账号输入框 */
 .step-no{width:22px;height:22px;border-radius:50%;background:#e6f1eb;color:#1f6f54;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0} /* 样式：步骤序号（.step-no），包含 宽度、高度、圆角、背景、文字颜色、字号、字重、显示方式、交叉轴对齐、主轴对齐、收缩比例 */
 .link{color:#1f6f54;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap} /* 样式：link（.link），包含 文字颜色、字号、字重、鼠标指针、空白处理 */
 .link:hover{text-decoration:underline} /* 样式：link:hover（.link:hover），包含 文本装饰 */
@@ -113,6 +119,7 @@ h1,h2,h3{margin:0} /* 样式：h1,h2,h3，包含 外边距 */
 .cal-day.selected{background:#1f6f54;color:#fff;border-color:#1f6f54} /* 样式：日历下拉框（.cal-day.selected），包含 背景、文字颜色、边框颜色 */
 .cal-hint{margin-top:12px;text-align:center;font-size:12.5px;font-weight:600;color:#7a887f} /* 样式：日历（.cal-hint），包含 上外边距、文本对齐、字号、字重、文字颜色 */
 .settings-picker{display:none;position:relative;margin-bottom:16px} /* 样式：设置（.settings-picker），包含 显示方式、定位方式、下外边距 */
+.settings-accordion{display:none} /* 手机端设置分类平铺列表（宽屏隐藏） */
 .settings-menu .deliver-quick{min-width:0;max-width:100%} /* 样式：设置 配送（.settings-menu .deliver-quick），包含 最小宽度、最大宽度 */
 .settings-menu .deliver-quick input,.settings-menu .deliver-quick select{max-width:100%;box-sizing:border-box} /* 样式：设置 配送 input,设置 配送 select（.settings-menu .deliver-quick input,.settings-menu .deliver-quick select），包含 最大宽度、盒模型计算方式 */
 .settings-picker-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #ddd5c4;border-radius:12px;background:#fff;padding:12px 14px;font-size:15px;font-weight:700;color:#20302a;text-align:left} /* 样式：设置（.settings-picker-btn），包含 宽度、显示方式、交叉轴对齐、主轴对齐、元素间距、边框、圆角、背景、内边距、字号、字重、文字颜色、文本对齐 */
@@ -582,10 +589,19 @@ th.rc-c-flav{padding-left:12px} /* 样式：thrc-c-flav（th.rc-c-flav），包�
 } /* 结束当前样式规则 */
 @media (max-width: 700px){ /* 响应式断点：(max-width: 700px) */
   .deliver-row{gap:8px} /* 样式：配送（.deliver-row），包含 元素间距 */
-  .settings-picker{display:block} /* 样式：设置（.settings-picker），包含 显示方式 */
-  .settings-menu{display:block} /* 样式：设置（.settings-menu），包含 显示方式 */
-  .settings-side{display:none} /* 样式：设置（.settings-side），包含 显示方式 */
-  .settings-menu .dish-pane{width:100%} /* 样式：设置 菜品（.settings-menu .dish-pane），包含 宽度 */
+  .settings-accordion{display:block;margin-bottom:16px} /* 手机端设置分类平铺 */
+  .settings-acc-item{background:#fffdf8;border:1px solid #e8e1d2;border-radius:14px;margin-bottom:10px;overflow:hidden} /* 手机端设置分类卡片 */
+  .settings-acc-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:none;background:transparent;padding:14px 16px;font-size:15.5px;font-weight:700;color:#20302a;text-align:left} /* 手机端分类标题行 */
+  .settings-acc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* 手机端分类标题 */
+  .settings-acc-arrow{font-size:17px;line-height:1;color:#6c7870;flex:0 0 auto;transition:transform .2s ease} /* 手机端分类右侧箭头 */
+  .settings-acc-item.open .settings-acc-arrow{transform:rotate(180deg)} /* 展开时箭头翻转 */
+  .settings-acc-body{display:none;padding:0 12px 14px} /* 手机端分类内容默认收起 */
+  .settings-acc-item.open .settings-acc-body{display:block} /* 展开时显示内容 */
+  .settings-acc-body .panel{border:none;border-radius:0;padding:4px 2px 0;background:transparent;box-shadow:none;margin:0 !important} /* 展开内容去掉多余外框 */
+  .settings-acc-body .deliver-quick{min-width:0;max-width:100%} /* 输入区不溢出 */
+  .settings-acc-body .deliver-quick input,.settings-acc-body .deliver-quick select{max-width:100%;box-sizing:border-box} /* 输入框不溢出 */
+  .settings-picker{display:none} /* 旧分类下拉不再使用 */
+  .settings-menu{display:none} /* 手机端隐藏桌面左侧菜单 */
 } /* 结束当前样式规则 */
 @media (max-width: 520px){ /* 响应式断点：(max-width: 520px) */
   .dish-grid{grid-template-columns:repeat(2,1fr);gap:10px} /* 样式：菜品（.dish-grid），包含 网格列、元素间距 */

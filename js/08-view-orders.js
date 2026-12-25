@@ -323,7 +323,7 @@ let flavorCtx = null; // 定义变量 口味 上下文，值为 null
 function flavorPickerHTML() { // 定义函数 口味 Picker HTML
   const opts = flavorOptsAll(); // 定义常量 opts，值为 口味 Opts 全部
   editOrderPicked.forEach((t) => { if (!opts.includes(t)) opts.push(t); }); // 遍历数组逐项处理
-  if (!opts.length) return `<div class="summary-hint">口味列表是空的，先到「口味」页添加（如辣、不辣、海鲜酱）。</div>`; // 如果 opts 为空 则执行
+  if (!opts.length) return `<div class="summary-hint"></div>`; // 如果 opts 为空 则执行
   return `<div class="remark-chips">${opts.map((t) => {
     const on = editOrderPicked.includes(t);
     return `<button type="button" class="remark-chip ${on ? 'active' : ''}" data-text="${esc(t)}" onclick="toggleEditFlavor(this.dataset.text)">${on ? '✓ ' : ''}${esc(pricedFlavorLabel(t))}</button>`;
