@@ -1322,6 +1322,7 @@ function saveOrderModifyRequest(orderId) {
   toast('已发送给炊事员，让他给你开一下修改权限');
   if (cloudConfigured()) { try { cloudPush(false); } catch (e) {} }
   notifyDingOrderModified(o, '✏️ 收到订单修改请求', '请求内容：' + text.slice(0, 200));
+  notifyFeishuOrderModified(o, '✏️ 收到订单修改请求', '请求内容：' + text.slice(0, 200));
 }
 
 function saveOrderFeedback(orderId) {
@@ -2450,7 +2451,7 @@ function clearOrderForm() {
   ui.form.deliverAt = '';
 }
 
-/* ===== 飞书新单通知 ===== */
+/* ===== 飞书通知（新单 + 订单修改）===== */
 function feishuWebhookUrl() {
   const st = ensureSettings();
   return String(st.feishuWebhook || '').trim();
@@ -2461,13 +2462,15 @@ function sendFeishuText(text) {
   const body = JSON.stringify({ msg_type: 'text', content: { text } });
   const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
-  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctrl ? ctrl.signal : undefined })
-    .then((r) => r.json().then((j) => !!(r.ok && (j.code === 0 || j.StatusCode === 0))).catch(() => r.ok))
-    .catch(() => false)
+  const normal = fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctrl ? ctrl.signal : undefined })
+    .then((r) => r.json().then((j) => !!(r.ok && (j.code === 0 || j.StatusCode === 0))).catch(() => r.ok));
+  return normal.catch(() => fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body })
+    .then(() => true)
+    .catch(() => false))
     .finally(() => { if (timer) clearTimeout(timer); });
 }
-function feishuOrderText(o) {
-  const lines = ['🔔 新到一单（自助点单）', '顾客：' + (o.customerName || '')];
+function feishuOrderText(o, title, note) {
+  const lines = [title || '🔔 新到一单（自助点单）', '顾客：' + (o.customerName || '')];
   const items = (o.items || []).map((it) => {
     const flav = String(it.remark || '').trim();
     return (it.name || '') + '×' + (it.qty || 1) + (flav ? '（' + flav + '）' : '');
@@ -2478,11 +2481,16 @@ function feishuOrderText(o) {
   if (dt) lines.push('配送：' + dt);
   if (o.orderNo) lines.push('单号：' + o.orderNo);
   if (o.orderBy) lines.push('代点：' + (superLoginName(o.orderBy)));
+  if (note) lines.push(note);
   return lines.join('\n');
 }
 function notifyFeishuOrder(o) {
   if (!feishuWebhookUrl() || !o) return;
   sendFeishuText(feishuOrderText(o));
+}
+function notifyFeishuOrderModified(o, title, note) {
+  if (!feishuWebhookUrl() || !o) return;
+  sendFeishuText(feishuOrderText(o, title, note));
 }
 function saveFeishuWebhook() {
   const el = document.getElementById('feishuWebhookInput');
@@ -2501,7 +2509,7 @@ function testFeishuNotify() {
   if (el) ensureSettings().feishuWebhook = el.value.trim();
   if (!feishuWebhookUrl()) { toast('请先粘贴并保存飞书机器人 Webhook 地址'); return; }
   toast('正在发送测试通知…');
-  sendFeishuText('🔔 测试通知：Amazing! 新单飞书通知已连接成功').then((ok) => toast(ok ? '测试通知已发送，请查看飞书' : '发送失败，请检查 Webhook 地址'));
+  sendFeishuText('🔔 测试通知：Amazing! 飞书通知已连接成功（新单 + 订单修改）').then((ok) => toast(ok ? '测试通知已发送，请查看飞书' : '发送失败，请检查 Webhook 地址'));
 }
 
 /* ===== 钉钉订单修改通知 ===== */
@@ -2588,7 +2596,7 @@ function savePendingOrder() {
     toast(ownerEdit ? '订单已修改，客户那边会看到「订单已被炊事员修改」' : '订单已修改，重新发给炊事员');
     if (ui.view !== 'order') { location.hash = '#order'; } else { render(); }
     if (cloudConfigured()) { try { cloudPush(false); } catch (e) {} }
-    if (!ownerEdit) notifyDingOrderModified(old, '✏️ 订单被修改了', '顾客已按新内容修改订单');
+    if (!ownerEdit) { notifyDingOrderModified(old, '✏️ 订单被修改了', '顾客已按新内容修改订单'); notifyFeishuOrderModified(old, '✏️ 订单被修改了', '顾客已按新内容修改订单'); }
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
     return;
   }
@@ -5688,9 +5696,9 @@ function viewSettings() {
 
   const notifyHTML = `
   <section class="panel" style="margin-bottom:16px">
-    <div class="panel-title"><h2>飞书新单通知</h2></div>
+    <div class="panel-title"><h2>飞书通知</h2></div>
     ${srow('飞书机器人 Webhook', `<input id="feishuWebhookInput" type="url" value="${esc(st.feishuWebhook || '')}" placeholder="粘贴飞书自定义机器人的 Webhook 地址" style="flex:1;min-width:220px;border:1px solid #e3dccb;border-radius:10px;padding:9px 11px;font-size:14px"><button type="button" class="btn btn-primary btn-sm" onclick="saveFeishuWebhook()">保存</button><button type="button" class="btn btn-ghost btn-sm" onclick="testFeishuNotify()">发送测试</button>`)}
-    <div class="summary-hint" style="margin-top:4px">顾客或 super 账号在客户模式提交新单时，立刻发飞书通知。设置方法：飞书新建一个只有自己的群 → 群设置 → 群机器人 → 添加机器人 → 自定义机器人 → 复制 Webhook 地址粘贴到这里并保存。</div>
+    <div class="summary-hint" style="margin-top:4px">顾客或 super 账号提交新单、顾客修改订单或请求修改订单时，立刻发飞书通知。设置方法：飞书新建一个只有自己的群 → 群设置 → 群机器人 → 添加机器人 → 自定义机器人 → 复制 Webhook 地址粘贴到这里并保存；如果机器人设置了关键词，请把关键词设为「订单」。</div>
   </section>
   <section class="panel" style="margin-bottom:16px">
     <div class="panel-title"><h2>钉钉订单修改通知</h2></div>
