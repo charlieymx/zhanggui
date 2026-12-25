@@ -1,6 +1,11 @@
 /* super 账号管理、设置视图 */
 /* ===== super 账号后台管理（必须登录云同步后才能管理） ===== */
 /* ===== 账号管理：顾客账号（账号名称 / 密码）+ super 账号（必须登录云同步后才能管理） ===== */
+/* 设置页只渲染当前端对应的布局，避免手机手风琴和桌面左右分栏同时生成重复输入框 ID */
+let settingsLastMobileLayout = null;
+function settingsIsMobileLayout() {
+  try { return window.matchMedia('(max-width: 700px)').matches; } catch (e) { return window.innerWidth <= 700; }
+}
 function customerAccountRowHTML(c) { // 定义函数 顾客账号行 HTML
   const acc = customerLoginAccount(c); // 当前登录账号
   const pwd = customerLoginPassword(c); // 当前登录密码
@@ -231,9 +236,9 @@ function viewSettings() { // 定义函数 视图 设置
 
   if (!sections.some((x) => x.key === ui.settingsSection)) ui.settingsSection = 'receipt'; // 如果 !sections.some x => x.键 === ui.设置… 则执行
   const cur = sections.find((x) => x.key === ui.settingsSection) || sections[0]; // 定义常量 cur（箭头函数）
-  /* 以下多行模板生成「视图 设置」的页面 HTML 结构 */
-  return `
-  <div class="page-head"><h1>设置</h1></div>
+  const isMobileSettings = settingsIsMobileLayout(); // 当前是否手机端布局
+  settingsLastMobileLayout = isMobileSettings; // 记录当前布局，窗口尺寸跨断点时重绘
+  const accordionHTML = isMobileSettings ? `
   <div class="settings-accordion">
     ${sections.map((x) => {
       const open = ui.settingsMobileOpen === x.key; // 手机端当前分类是否展开
@@ -245,7 +250,8 @@ function viewSettings() { // 定义函数 视图 设置
         <div class="settings-acc-body">${open ? x.html : ''}</div>
       </section>`;
     }).join('')}
-  </div>
+  </div>` : '';
+  const desktopHTML = isMobileSettings ? '' : `
   <div class="dish-menu settings-menu">
     <div class="settings-side">
       <div class="dish-cat-list">
@@ -254,7 +260,19 @@ function viewSettings() { // 定义函数 视图 设置
     </div>
     <div class="dish-pane">${cur.html}</div>
   </div>`;
+  /* 以下多行模板生成「视图 设置」的页面 HTML 结构 */
+  return `
+  <div class="page-head"><h1>设置</h1></div>
+  ${accordionHTML}
+  ${desktopHTML}`;
 } // 结束当前代码块
+window.addEventListener('resize', () => {
+  const m = settingsIsMobileLayout();
+  if (settingsLastMobileLayout !== null && settingsLastMobileLayout !== m) {
+    settingsLastMobileLayout = m;
+    if (ui.view === 'settings') render();
+  }
+});
 
 function toggleSettingsAcc(key) { // 定义函数 手机端展开/收起设置分类
   ui.settingsMobileOpen = (ui.settingsMobileOpen === key) ? '' : key; // 点同一个收起，点别的展开
