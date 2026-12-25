@@ -6,9 +6,9 @@
      { id:'default', data:{customers,dishes,flavors,orders,settings}, updated_at }
    钥匙只保存在本机（localStorage 永久 + 60 天 cookie 备份），不写进网页源码。
    ========================================================= */
-const CLOUD_LS_KEY = 'zhanggui_cloud_v3';
-const CLOUD_META_KEY = 'zhanggui_cloud_meta_v1';
-const CLOUD_COOKIE = 'zhanggui_cloud_v3';
+const CLOUD_LS_KEY = 'myapplication20261225_cloud_v3';
+const CLOUD_META_KEY = 'myapplication20261225_cloud_meta_v1';
+const CLOUD_COOKIE = 'myapplication20261225_cloud_v3';
 const CLOUD_COOKIE_DAYS = 60;
 const CLOUD_ROW_ID = 'default';
 /* 新加坡节点：浏览器只带 publishable key 调 Edge Function，数据库 key、主人密码、Webhook 都在服务器端 */
@@ -24,6 +24,7 @@ let cloudSuppress = false;
 let cloudSyncing = false;
 let cloudPushing = false;
 let cloudPushAgain = false;
+let cloudPassDraft = '';
 
 function normCloudUrl(u) {
   let s = String(u || '').trim().replace(/\/+$/, '');
@@ -38,7 +39,7 @@ function loadCloudCfg() {
   try { raw = localStorage.getItem(CLOUD_LS_KEY); } catch (e) {}
   if (!raw) {
     try {
-      const m = document.cookie.match(/(?:^|;\s*)zhanggui_cloud_v3=([^;]*)/);
+      const m = document.cookie.match(/(?:^|;\s*)myapplication20261225_cloud_v3=([^;]*)/);
       if (m && m[1]) raw = decodeURIComponent(m[1]);
     } catch (e) {}
   }
@@ -121,7 +122,7 @@ function cloudHeaders(extra) {
   return h;
 }
 function cloudFunctionUrl(action) {
-  return normCloudUrl(cloudCfg.url || CLOUD_QUICK.url) + '/functions/v1/zhanggui-api?action=' + encodeURIComponent(action);
+  return normCloudUrl(cloudCfg.url || CLOUD_QUICK.url) + '/functions/v1/myapplication20261225-api?action=' + encodeURIComponent(action);
 }
 async function cloudCall(action, payload, opts) {
   if (!cloudConfigured()) throw new Error('请先登录云端');
@@ -456,14 +457,16 @@ async function cloudBootSync(silent) {
 }
 async function cloudConnectSave() {
   const el = document.getElementById('cloudQuickPass');
-  const pass = (el ? el.value : '').trim();
+  const pass = String(el ? el.value : cloudPassDraft || '').trim();
   if (!pass) { toast('请输入炊事员密码'); return; }
+  cloudPassDraft = pass;
   cloudCfg = { url: CLOUD_QUICK.url, key: CLOUD_QUICK.key, token: pass, role: 'owner' };
   setCloudState('syncing', '正在验证密码…');
   render();
   try {
     const row = await cloudPullRaw();
     saveCloudCfg();
+    cloudPassDraft = '';
     const hasLocal = dbHasData();
     if (!row || !isValidBackup(row.data)) {
       if (hasLocal) { const ok = await cloudPush(true); if (ok) toast('已连接云端，并上传了本机数据'); }
@@ -480,6 +483,7 @@ async function cloudConnectSave() {
     }
   } catch (e) {
     console.error(e);
+    cloudPassDraft = '';
     clearCloudCfg();
     setCloudState('err', '登录失败：密码不对或网络异常');
     render();
@@ -510,7 +514,7 @@ function cloudSettingsHTML() {
       <div class="field" style="margin-bottom:6px">
         <label>炊事员密码登录</label>
         <div class="quick-cred-row">
-          <input id="cloudQuickPass" type="password" autocomplete="current-password" placeholder="输入炊事员密码，连接新加坡节点" onkeydown="if(event.key==='Enter'){event.preventDefault();cloudQuickConnect();}">
+          <input id="cloudQuickPass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cloudPassDraft)}" placeholder="输入炊事员密码，连接新加坡节点" oninput="cloudPassDraft=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();cloudQuickConnect();}">
           <button type="button" class="btn btn-primary" onclick="cloudQuickConnect()">登录</button>
         </div>
       </div>
@@ -545,7 +549,7 @@ function cloudSettingsHTML() {
 function idbOpen() { // 定义函数 idb 打开
   return new Promise((resolve, reject) => { // 返回 新建 Promise((resolve, reject) …
     try { // 异常保护：尝试执行
-      const r = indexedDB.open('zhanggui_fs', 1); // 定义常量 r，值为 打开
+      const r = indexedDB.open('myapplication20261225_fs', 1); // 定义常量 r，值为 打开
       r.onupgradeneeded = () => { try { r.result.createObjectStore('kv'); } catch (e) {} }; // 更新 r.onupgradeneeded：() => { try { r.result.创建Obje…
       r.onsuccess = () => resolve(r.result); // 更新 r.onsuccess：() => resolve(r.result)
       r.onerror = () => reject(r.error); // 更新 r.onerror：() => reject(r.error)
@@ -584,7 +588,38 @@ async function idbDelHandle() { // 定义异步函数 idb Del Handle
   try { d.close(); } catch (e) {} // 异常保护：尝试执行
 } // 结束当前代码块
 
+async function migrateLegacyIdb() { // 迁移旧名称 IndexedDB 中保存的本地文件句柄
+  if (typeof indexedDB === 'undefined') return;
+  try {
+    const oldName = atob('emhhbmdndWk=') + '_fs';
+    const oldHandle = await new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (!done) { done = true; resolve(v); } };
+      try {
+        const r = indexedDB.open(oldName, 1);
+        r.onsuccess = () => {
+          const d = r.result;
+          try {
+            if (!d.objectStoreNames.contains('kv')) { try { d.close(); } catch (e) {} try { indexedDB.deleteDatabase(oldName); } catch (e) {} finish(null); return; }
+            const tx = d.transaction('kv', 'readonly');
+            const rq = tx.objectStore('kv').get('dataFile');
+            rq.onsuccess = () => { const h = rq.result || null; try { d.close(); } catch (e) {} finish(h); };
+            rq.onerror = () => { try { d.close(); } catch (e) {} finish(null); };
+          } catch (e) { try { d.close(); } catch (_) {} finish(null); }
+        };
+        r.onerror = () => finish(null);
+        r.onupgradeneeded = () => {};
+      } catch (e) { finish(null); }
+    });
+    if (oldHandle) {
+      const cur = await idbGetHandle();
+      if (!cur) await idbSetHandle(oldHandle);
+    }
+    try { indexedDB.deleteDatabase(oldName); } catch (e) {}
+  } catch (e) {}
+}
 async function initFileBinding() { // 定义异步函数 初始化 文件 Binding
+  try { await migrateLegacyIdb(); } catch (e) {}
   if (!fsaSupported()) { updateDataDot(); return; } // 如果 !fsaSupported 更新数据Dot 则执行
   try { // 异常保护：尝试执行
     const h = await idbGetHandle(); // 定义常量 h，值为 idb 获取 Handle

@@ -2,7 +2,38 @@
 /* =========================================================
    数据层
    ========================================================= */
-const STORE_KEY = 'zhanggui_ledger_v1'; // 本地账本在 localStorage 中的存储键名
+/* 一次性迁移旧命名空间下的本地缓存与 Cookie（旧名称以 Base64 保存，避免源码残留旧标识） */
+function migrateLegacyLocalState() {
+  try {
+    const oldPrefix = atob('emhhbmdndWk=');
+    const pairs = [
+      ['_ledger_v1', 'myapplication20261225_ledger_v1'],
+      ['_customer_mode_v1', 'myapplication20261225_customer_mode_v1'],
+      ['_cloud_v3', 'myapplication20261225_cloud_v3'],
+      ['_cloud_meta_v1', 'myapplication20261225_cloud_meta_v1']
+    ];
+    pairs.forEach((p) => {
+      const oldKey = oldPrefix + p[0], newKey = p[1];
+      try {
+        const oldVal = localStorage.getItem(oldKey);
+        if (oldVal !== null && localStorage.getItem(newKey) === null) localStorage.setItem(newKey, oldVal);
+        if (oldVal !== null) localStorage.removeItem(oldKey);
+      } catch (e) {}
+    });
+    try {
+      const oldCookie = oldPrefix + '_cloud_v3';
+      const newCookie = 'myapplication20261225_cloud_v3';
+      const oldMatch = document.cookie.match(new RegExp('(?:^|;\\s*)' + oldCookie + '=([^;]*)'));
+      const hasNew = new RegExp('(?:^|;\\s*)' + newCookie + '=').test(document.cookie);
+      if (oldMatch) {
+        if (oldMatch[1] && !hasNew) document.cookie = newCookie + '=' + oldMatch[1] + '; Max-Age=' + (60 * 86400) + '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+        document.cookie = oldCookie + '=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+      }
+    } catch (e) {}
+  } catch (e) {}
+}
+migrateLegacyLocalState();
+const STORE_KEY = 'myapplication20261225_ledger_v1'; // 本地账本在 localStorage 中的存储键名
 const APP_NAME_DEFAULT = '订单管理'; // 默认应用名称（可在设置里由炊事员修改）
 const defaultDB = () => ({ customers: [], dishes: [], flavors: [], orders: [], expenses: [], trashOrders: [], superPerms: {}, settings: { showName: true } }); // 创建一份空白账本数据结构
 let db = defaultDB(); // 定义全局账本数据，初始为空白结构

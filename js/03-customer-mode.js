@@ -5,7 +5,7 @@
    不显示顾客名单：客户自己输入「名字缩写（拼音首字母小写）+ 数字 6」，
    进入后只能看到点单页、只能给自己点菜，下单后进入「订单」并带「自助点单」标签。
    ========================================================= */
-const CUST_LS_KEY = 'zhanggui_customer_mode_v1'; // 定义常量 顾客 LS 键，值为 zhanggui_custom…
+const CUST_LS_KEY = 'myapplication20261225_customer_mode_v1'; // 定义常量 顾客 LS 键，值为 myapplication20261225_customer_mode_v1
 const CUSTOMER_MODE_DIGIT = '6'; // 定义常量 顾客 MODE DIGIT，值为 6
 /* super 账号：super1 ～ super5，直接输入账号名进入客户模式（和客户一样点单发给炊事员、只看自己的订单） */
 const SUPER_ACCOUNTS = ['super1', 'super2', 'super3', 'super4', 'super5']; // 定义常量 super 账号 ACCOUNTS 列表
@@ -128,7 +128,7 @@ function openCustomerLoginModal() { // 定义函数 打开 顾客 登录 弹窗
 let custLoginBusy = false;
 /* 顾客登录：交给 Supabase Edge Function 验证密码，成功后拿签名令牌 + 只属于该顾客的数据 */
 async function serverCustomerLogin(raw, acc) {
-  const api = normCloudUrl(CLOUD_QUICK.url) + '/functions/v1/zhanggui-api?action=login';
+  const api = normCloudUrl(CLOUD_QUICK.url) + '/functions/v1/myapplication20261225-api?action=login';
   const headers = { 'apikey': CLOUD_QUICK.key, 'Authorization': 'Bearer ' + CLOUD_QUICK.key, 'Content-Type': 'application/json', 'Accept': 'application/json' };
   const res = await fetch(api, { method: 'POST', headers, body: JSON.stringify({ pwd: raw, account: acc || '' }) });
   const j = await res.json().catch(() => ({}));

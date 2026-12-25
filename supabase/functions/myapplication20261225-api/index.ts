@@ -450,7 +450,7 @@ Deno.serve(async (req) => {
 
     return json({ ok: false, error: '未知操作' }, 400);
   } catch (e) {
-    console.error('zhanggui-api error', e);
+    console.error('myapplication20261225-api error', e);
     return json({ ok: false, error: String((e && e.message) || e) }, 500);
   }
 });
