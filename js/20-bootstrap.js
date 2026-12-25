@@ -10,8 +10,8 @@ function loadSample() { // 定义函数 加载 示例
   db.dishes = dishes.map(([name, category, price]) => ({ id: uid('d_'), name, category, price })); // 逐项转换生成新数组
   db.customers = [ // 更新 db.customers：列表数据
     ['陈阿姨', '', '老顾客，口味清淡'], ['王先生', '', ''], ['林小姐', '', '不吃香菜'], ['赵同学', '', ''] // 处理 ['陈阿姨', '', '老顾客，口味清淡'], ['王先生'…
-  ].map(([name, phone, note]) => ({ id: uid('c_'), name, phone, note })); // 逐项转换生成新数组
-  db.flavors = ['辣', '不辣', '海鲜酱', '沙拉酱', '不要酱'].map((text) => ({ id: uid('f_'), text })); // 逐项转换生成新数组
+  ].map(([name, phone, note]) => ({ id: customerIdFromName(name), name, phone, note })); // 逐项转换生成新数组
+  db.flavors = ['辣', '不辣', '海鲜酱', '沙拉酱', '不要酱'].map((text) => ({ id: flavorIdFromText(text), text })); // 逐项转换生成新数组
   save(); // 保存数据到本地并安排同步
   render(); // 重新渲染当前视图
   toast('示例数据已载入，可自由修改或删除'); // 提示用户：示例数据已载入，可自由修改或删除

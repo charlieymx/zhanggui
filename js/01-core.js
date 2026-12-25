@@ -23,6 +23,7 @@ try { // 异常保护：尝试执行
     if (typeof db.settings.showName !== 'boolean') db.settings.showName = true; // 如果 db.settings.show 名称 不是 boolean 类型 则执行
   } // 结束当前代码块
 } catch (e) { db = defaultDB(); } // 捕获异常，避免流程中断
+try { if (normalizeEntityIds()) localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {} // 启动时自动修正旧顾客 / 口味 ID 并迁移引用
 
 /* 点菜单是否显示顾客姓名：分「给商家」和「自己留档」两套设置
    默认：给商家不带姓名，自己留档带姓名 */
@@ -117,6 +118,7 @@ function setSettingShowName(scope, v) { // 定义函数 设置 设置 显示 名
 } // 结束当前代码块
 
 function save() { // 定义函数 保存
+  syncFlavorSort(); // 保存前固定口味顺序（云端按 sort 还原顺序）
   try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } // 异常保护：尝试执行
   catch (e) { toast('保存失败：当前浏览器无法使用本地存储'); } // 调用 catch
   scheduleFileWrite(); // 调用 schedule 文件 Write
@@ -146,6 +148,121 @@ const ui = { // 定义常量 ui 对象
 const $ = (s, el = document) => el.querySelector(s); // 定义常量 $（箭头函数）
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s)); // 定义常量 $$（箭头函数）
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); // 定义常量 uid（箭头函数）
+
+/* =========================================================
+   顾客 / 口味确定性 ID
+   顾客 ID = 姓名（trim）SHA-256 前 8 位小写十六进制（与现有顾客一致，如 项庄珂 → a10bbaf1）
+   口味 ID = f_ + 口味文本（trim）完整 SHA-256 小写十六进制
+   ========================================================= */
+function sha256Hex(input) { // 定义函数 SHA-256 十六进制（同步实现，支持中文 UTF-8）
+  const bytes = new TextEncoder().encode(String(input == null ? '' : input));
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen = bytes.length * 8;
+  const total = (((bytes.length + 9 + 63) >> 6) << 6);
+  const buf = new Uint8Array(total);
+  buf.set(bytes); buf[bytes.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(total - 8, Math.floor(bitLen / 4294967296), false);
+  dv.setUint32(total - 4, bitLen >>> 0, false);
+  const w = new Uint32Array(64);
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const x = w[i - 15], y = w[i - 2];
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+function customerIdFromName(name) { return sha256Hex(String(name == null ? '' : name).trim()).slice(0, 8); } // 顾客 ID：姓名 SHA-256 前 8 位
+function flavorIdFromText(text) { return 'f_' + sha256Hex(String(text == null ? '' : text).trim()); } // 口味 ID：f_ + 口味文本完整 SHA-256
+function remapCustomerRefs(map) { // 按 旧ID→新ID 映射迁移订单、回收站、super 权限、反馈中的顾客引用
+  const keys = Object.keys(map || {});
+  if (!keys.length) return false;
+  let changed = false;
+  const remap = (id) => (map && map[id]) ? map[id] : id;
+  const remapOrder = (o) => {
+    if (!o) return;
+    if (o.customerId && map[o.customerId]) { o.customerId = map[o.customerId]; changed = true; }
+    if (Array.isArray(o.feedback)) o.feedback.forEach((fb) => { if (fb && fb.byId && map[fb.byId]) { fb.byId = map[fb.byId]; changed = true; } });
+  };
+  (Array.isArray(db.orders) ? db.orders : []).forEach(remapOrder);
+  (Array.isArray(db.trashOrders) ? db.trashOrders : []).forEach(remapOrder);
+  if (db.superPerms && typeof db.superPerms === 'object' && !Array.isArray(db.superPerms)) {
+    Object.keys(db.superPerms).forEach((k) => {
+      const arr = db.superPerms[k];
+      if (!Array.isArray(arr)) return;
+      const next = [];
+      arr.forEach((id) => { const n = remap(id); if (n !== id) changed = true; if (next.indexOf(n) < 0) next.push(n); });
+      if (next.length !== arr.length) changed = true;
+      db.superPerms[k] = next;
+    });
+  }
+  return changed;
+}
+function syncFlavorSort() { // 按当前数组顺序写入 sort（保证云端按原顺序还原）
+  if (!db || !Array.isArray(db.flavors)) return false;
+  let changed = false;
+  db.flavors.forEach((f, i) => { if (f && f.sort !== i) { f.sort = i; changed = true; } });
+  return changed;
+}
+function normalizeEntityIds() { // 把所有不合规范的顾客 / 口味 ID 统一修正，并迁移关联数据
+  if (!db || typeof db !== 'object') return false;
+  let changed = false;
+  const customers = Array.isArray(db.customers) ? db.customers : [];
+  const map = {};
+  customers.forEach((c) => {
+    if (!c || !String(c.name || '').trim()) return;
+    const want = customerIdFromName(c.name);
+    if (!want || c.id === want) return;
+    if (customers.some((x) => x && x !== c && x.id === want)) return; // 已有同名顾客占用目标 ID 时不覆盖
+    if (c.id) map[c.id] = want;
+    c.id = want;
+    changed = true;
+  });
+  if (remapCustomerRefs(map)) changed = true;
+  if (Array.isArray(db.flavors)) {
+    const seen = {};
+    const next = [];
+    db.flavors.forEach((f) => {
+      if (!f) { changed = true; return; }
+      const text = String(f.text || '').trim();
+      if (!text) { next.push(f); return; }
+      const want = flavorIdFromText(text);
+      if (f.id !== want) { f.id = want; changed = true; }
+      if (seen[want]) { changed = true; return; }
+      seen[want] = true;
+      next.push(f);
+    });
+    if (next.length !== db.flavors.length) db.flavors = next;
+  }
+  if (syncFlavorSort()) changed = true;
+  return changed;
+}
 const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100; // 定义常量 r2（箭头函数）
 const fmt = (n) => '¥' + r2(Number(n) || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // 定义常量 格式化（箭头函数）
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); // 定义常量 esc（箭头函数）

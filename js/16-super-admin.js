@@ -324,10 +324,11 @@ function openRemarkForm(id) { // 定义函数 打开 备注 表单
       if (r) { // 如果 r 存在 则执行
         const old = r.text; // 定义常量 old，值为 r.文本
         r.text = text; // 更新 r.text：文本
+        r.id = flavorIdFromText(text); // 口味 ID = f_ + 口味文本 SHA-256（改名后跟着重算）
         const ci = ui.form.chips.indexOf(old); // 定义常量 ci，值为 index Of
         if (ci >= 0) ui.form.chips[ci] = text; // 如果 ci 不小于 0 则执行
       } else { // 否则执行以下分支
-        db.flavors.push({ id: uid('f_'), text }); // 向数组追加元素
+        db.flavors.push({ id: flavorIdFromText(text), text }); // 口味 ID = f_ + 口味文本 SHA-256
       } // 结束当前代码块
       save(); // 保存数据到本地并安排同步
       render(); // 重新渲染当前视图

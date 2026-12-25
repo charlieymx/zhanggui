@@ -225,9 +225,19 @@ function openCustomerForm(id) { // 定义函数 打开 顾客 表单
     ], // 处理 ],
     values: c ? { name: c.name, phone: c.phone || '', note: c.note || '' } : { name: '', phone: '', note: '' }, // 属性 values：c ? { 名称: c.名称, 电话: c.电话 || '…
     onSubmit(out) { // 调用 on Submit
-      if (!out.name) { toast('请填写顾客姓名或称呼'); return false; } // 如果 !out.名称 轻提示 '请填写顾客姓名或称呼' 则执行
-      if (c) { c.name = out.name; c.phone = out.phone; c.note = out.note; } // 如果 c 存在 则执行
-      else db.customers.push({ id: uid('c_'), name: out.name, phone: out.phone, note: out.note }); // 向数组追加元素
+      const name = String(out.name || '').trim(); // 顾客姓名去掉首尾空白
+      if (!name) { toast('请填写顾客姓名或称呼'); return false; } // 如果 !名称 轻提示 '请填写顾客姓名或称呼' 则执行
+      const newId = customerIdFromName(name); // 顾客 ID = 姓名 SHA-256 前 8 位
+      if (db.customers.some((x) => x.id === newId && (!c || x.id !== c.id))) { toast('已经存在同名顾客（顾客 ID 相同）'); return false; } // 防止同名顾客 ID 冲突
+      if (c) { // 如果 c 存在 则执行
+        const oldId = c.id; // 旧 ID（改名时同步迁移关联数据）
+        c.name = name; c.phone = out.phone; c.note = out.note;
+        if (oldId !== newId) { // 姓名变化 → 顾客 ID 跟着重算
+          c.id = newId;
+          remapCustomerRefs({ [oldId]: newId });
+          ui.form.customerIds = (ui.form.customerIds || []).map((x) => (x === oldId ? newId : x)); // 表单已选顾客同步换新 ID
+        }
+      } else db.customers.push({ id: newId, name, phone: out.phone, note: out.note }); // 向数组追加元素
       save(); // 保存数据到本地并安排同步
       render(); // 重新渲染当前视图
       toast(c ? '顾客已更新' : '顾客已添加'); // 调用 轻提示

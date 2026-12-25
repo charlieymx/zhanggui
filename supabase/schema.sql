@@ -176,12 +176,12 @@ $$;
 create or replace function public.zg_load_ledger() returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
-    'app', 'zhanggui',
+    'app', 'myapplication20261225',
     'version', 1,
     'exportedAt', to_char(now() at time zone 'Asia/Shanghai', 'YYYY-MM-DD"T"HH24:MI:SS.MS"+08:00"'),
     'customers', coalesce((select jsonb_agg(c.raw order by c.id) from public.customers c), '[]'::jsonb),
     'dishes', coalesce((select jsonb_agg(d.raw order by d.id) from public.dishes d), '[]'::jsonb),
-    'flavors', coalesce((select jsonb_agg(f.raw order by f.id) from public.flavors f), '[]'::jsonb),
+    'flavors', coalesce((select jsonb_agg(f.raw order by case when (f.raw->>'sort') ~ '^[0-9]+$' then (f.raw->>'sort')::int else 2147483647 end, f.id) from public.flavors f), '[]'::jsonb),
     'orders', coalesce((select jsonb_agg(public.zg_order_json(o.id) order by o.created_at desc, o.id) from public.orders o where o.deleted_at is null), '[]'::jsonb),
     'trashOrders', coalesce((select jsonb_agg(public.zg_order_json(o.id) order by o.deleted_at desc, o.id) from public.orders o where o.deleted_at is not null), '[]'::jsonb),
     'expenses', coalesce((select jsonb_agg(e.raw order by e.updated_at desc) from public.expenses e), '[]'::jsonb),

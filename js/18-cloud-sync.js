@@ -88,7 +88,7 @@ function clearCloudCfg() {
 function cloudPayload() {
   ensureSettings();
   return {
-    app: 'zhanggui', version: 1, exportedAt: bjISO(),
+    app: 'myapplication20261225', version: 1, exportedAt: bjISO(),
     customers: db.customers, dishes: db.dishes, flavors: db.flavors, orders: db.orders,
     expenses: db.expenses || [], trashOrders: db.trashOrders || [], superPerms: db.superPerms || {}, settings: db.settings || {},
     summary: { customers: db.customers.length, dishes: db.dishes.length, flavors: db.flavors.length, orders: db.orders.length }

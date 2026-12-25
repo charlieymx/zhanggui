@@ -14,7 +14,7 @@ function updateDataDot() { // 定义函数 更新 数据 Dot
   if (dot) dot.classList.toggle('on', !!(fileHandle && filePermGranted)); // 如果 dot dot.class列表.切换 'on', !! 文件Han…，且 文件权限Granted 则执行
 } // 结束当前代码块
 function exportPayload() { // 定义函数 导出 数据载荷
-  return { app: 'zhanggui', version: 1, exportedAt: bjISO(), customers: db.customers, dishes: db.dishes, flavors: db.flavors, orders: db.orders, expenses: db.expenses || [], trashOrders: db.trashOrders || [], superPerms: db.superPerms || {} }; // 返回 对象数据
+  return { app: 'myapplication20261225', version: 1, exportedAt: bjISO(), customers: db.customers, dishes: db.dishes, flavors: db.flavors, orders: db.orders, expenses: db.expenses || [], trashOrders: db.trashOrders || [], superPerms: db.superPerms || {} }; // 返回 对象数据
 } // 结束当前代码块
 /* ---------- CSV 数据存储：按 设置/顾客/菜品/口味/订单/订单明细 分区的关系型 CSV（带 BOM，Excel 可直接打开） ---------- */
 function csvCell(v) { // 定义函数 CSV Cell
@@ -173,7 +173,7 @@ function csvToData(text) { // 定义函数 CSV To 数据
   }; // 结束回调或链式调用
   const hasAny = ['设置', '顾客', '菜品', '口味', '订单', '支出', '回收站'].some((k) => Object.prototype.hasOwnProperty.call(sections, k)); // 定义常量 是否包含 Any（箭头函数）
   if (!hasAny) return null; // 如果 是否包含 Any 不存在 则执行
-  const payload = { app: 'zhanggui', version: 1, exportedAt: bjISO() }; // 定义常量 数据载荷 对象
+  const payload = { app: 'myapplication20261225', version: 1, exportedAt: bjISO() }; // 定义常量 数据载荷 对象
   const present = []; // 定义常量 present 列表
   if (sections['设置']) { // 如果 sections['设置'] 则执行
     present.push('设置'); // 向数组追加元素
@@ -348,6 +348,7 @@ function applyData(parsed) { // 定义函数 应用 数据
     superPerms: keepSuperPerms // 属性 super 账号 权限：keepsuper 账号权限
   }; // 结束回调或链式调用
   if (keepSettings) db.settings = keepSettings; // 如果 keep 设置 存在 则执行
+  normalizeEntityIds(); // 应用数据后统一按规范修正顾客 / 口味 ID，并迁移引用
   ui.form = { customerIds: [], custMulti: false, cart: [], chips: [], note: '', dishSearch: '', category: '', deliverAt: '' }; // 更新 ui.form：对象数据
   ui.ordersFilter = 'all'; // 更新 ui.orders 筛选：all
   ui.ordersQuery = ''; // 更新 ui.orders Query：
