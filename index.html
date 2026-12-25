@@ -744,7 +744,8 @@ function ensureSettings() {
   if (typeof s.showExportTime !== 'boolean') s.showExportTime = true;
   if (typeof s.drinkShops !== 'string') s.drinkShops = '';
   if (typeof s.tipThanksText !== 'string') s.tipThanksText = '';
-  if (typeof s.dingWebhook !== 'string') s.dingWebhook = '';
+  delete s.feishuWebhook;
+  delete s.dingWebhook;
   if (typeof s.expenseShops !== 'string') s.expenseShops = '';
   if (typeof s.lastExpenseMethod !== 'string' || ['支付宝', '微信', '现金'].indexOf(s.lastExpenseMethod) < 0) s.lastExpenseMethod = '微信';
   if (typeof s.pendingShowFlavor !== 'boolean') s.pendingShowFlavor = false;
@@ -1036,59 +1037,46 @@ function openCustomerLoginModal() {
   if (form) form.addEventListener('submit', (ev) => { ev.preventDefault(); tryCustomerLogin(); });
 }
 let custLoginBusy = false;
+/* 顾客登录：交给 Supabase Edge Function 验证密码，成功后拿签名令牌 + 只属于该顾客的数据 */
+async function serverCustomerLogin(raw, acc) {
+  const api = normCloudUrl(CLOUD_QUICK.url) + '/functions/v1/zhanggui-api?action=login';
+  const headers = { 'apikey': CLOUD_QUICK.key, 'Authorization': 'Bearer ' + CLOUD_QUICK.key, 'Content-Type': 'application/json', 'Accept': 'application/json' };
+  const res = await fetch(api, { method: 'POST', headers, body: JSON.stringify({ pwd: raw, account: acc || '' }) });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.ok) throw new Error(j.error || ('HTTP ' + res.status));
+  cloudCfg = { url: normCloudUrl(CLOUD_QUICK.url), key: String(CLOUD_QUICK.key || '').trim(), token: j.token, role: j.user && j.user.super ? 'super' : 'customer' };
+  saveCloudCfg();
+  const row = { id: CLOUD_ROW_ID, data: j.data, updated_at: j.updated_at || bjISO() };
+  return { user: j.user, row: row };
+}
 async function tryCustomerLogin() {
   if (custLoginBusy) return;
   const el = document.getElementById('custLoginInput');
   let raw = String(el ? el.value : '').trim().toLowerCase();
   raw = raw.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\s+/g, '');
   if (!raw) { toast('请输入密码'); return; }
-  const superSlot = superSlotFromLogin(raw);
-  const isSuperLogin = !!superSlot;
-  const isTestLogin = raw === 'test1';   /* 测试账号：密码 test1 */
-  const m = (isSuperLogin || isTestLogin) ? null : raw.match(/^([a-z]+)([0-9])$/);
-  if (!isSuperLogin && !isTestLogin) {
-    if (!m) { toast('密码格式：名字缩写小写字母 + 数字'); return; }
-    if (m[2] !== CUSTOMER_MODE_DIGIT) { toast('密码不对，请再试一次'); return; }
-  }
-  /* 新设备第一次打开（本机还没有菜单/顾客数据）：先用内置快捷凭证从云端拉一份，再核对密码 */
-  if (!db.customers.length) {
-    custLoginBusy = true;
-    try {
-      if (!cloudConfigured() && typeof CLOUD_QUICK !== 'undefined' && CLOUD_QUICK && CLOUD_QUICK.url && CLOUD_QUICK.key) {
-        cloudCfg = { url: normCloudUrl(CLOUD_QUICK.url), key: String(CLOUD_QUICK.key || '').trim() };
-        saveCloudCfg();
-      }
-      if (cloudConfigured()) {
-        setCloudState('syncing', '正在连接云端…');
-        const row = await cloudPullRaw();
-        if (row && isValidBackup(row.data)) { applyCloudData(row); }
-      }
-    } catch (e) { console.error(e); }
+  custLoginBusy = true;
+  try {
+    const r = await serverCustomerLogin(raw, '');
+    if (!r.user || !isValidBackup(r.row.data)) throw new Error('云端数据异常，请稍后再试');
+    applyCloudData(r.row);
+    const cust = { id: r.user.id, name: r.user.name, super: !!r.user.super };
+    custSession = cust;
+    try { localStorage.setItem(CUST_LS_KEY, JSON.stringify(custSession)); } catch (e) {}
+    ui.form.custMulti = false;
+    ui.form.customerIds = [cust.id];
+    closeModal();
+    ui.view = 'order';
+    try { if (location.hash !== '#order') history.replaceState(null, '', '#order'); } catch (e) {}
+    render();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    toast('欢迎，' + cust.name + (cust.super ? '（super 账号）' : '（客户模式）'));
+  } catch (e) {
+    console.error(e);
+    toast('登录失败：' + ((e && e.message) || '请检查网络后再试'));
+  } finally {
     custLoginBusy = false;
-    if (!db.customers.length) { toast('还没连上云端，请检查网络后再试'); return; }
   }
-  let cust = null;
-  if (isSuperLogin) {
-    cust = { id: superSlot, name: superLoginName(superSlot), super: true };
-  } else if (isTestLogin) {
-    let hit = db.customers.find((c) => c.name === 'test1');
-    if (!hit) { hit = { id: 'test01', name: 'test1' }; db.customers.push(hit); save(); if (cloudConfigured()) { try { cloudPush(false); } catch (e) {} } }
-    cust = { id: hit.id, name: hit.name };
-  } else {
-    const hit = db.customers.find((c) => nameInitials(c.name) === m[1]);
-    if (!hit) { toast('密码不对，请再试一次'); return; }
-    cust = { id: hit.id, name: hit.name };
-  }
-  custSession = cust;
-  try { localStorage.setItem(CUST_LS_KEY, JSON.stringify(custSession)); } catch (e) {}
-  ui.form.custMulti = false;
-  ui.form.customerIds = [cust.id];
-  closeModal();
-  ui.view = 'order';
-  try { if (location.hash !== '#order') history.replaceState(null, '', '#order'); } catch (e) {}
-  render();
-  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
-  toast('欢迎，' + cust.name + (cust.super ? '（super 账号）' : '（客户模式）'));
 }
 /* URL 直达客户模式：支持 ?account=账号&pwd=密码（也兼容 user/username/账号 和 password/pass/密码） */
 function autoLoginParams() {
@@ -1105,61 +1093,41 @@ async function autoLoginFromQuery() {
   let raw = pwd.toLowerCase();
   raw = raw.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\s+/g, '');
   if (!raw) return false;
-  if (!db.customers.length) {
-    try {
-      if (!cloudConfigured() && typeof CLOUD_QUICK !== 'undefined' && CLOUD_QUICK && CLOUD_QUICK.url && CLOUD_QUICK.key) {
-        cloudCfg = { url: normCloudUrl(CLOUD_QUICK.url), key: String(CLOUD_QUICK.key || '').trim() };
-        saveCloudCfg();
-      }
-      if (cloudConfigured()) {
-        setCloudState('syncing', '正在连接云端…');
-        const row = await cloudPullRaw();
-        if (row && isValidBackup(row.data)) applyCloudData(row);
-      }
-    } catch (e) { console.error(e); }
-    if (!db.customers.length) return false;
+  try {
+    const r = await serverCustomerLogin(raw, acc);
+    if (!r.user || !isValidBackup(r.row.data)) throw new Error('云端数据异常');
+    applyCloudData(r.row);
+    const cust = { id: r.user.id, name: r.user.name, super: !!r.user.super };
+    custSession = cust;
+    try { localStorage.setItem(CUST_LS_KEY, JSON.stringify(custSession)); } catch (e) {}
+    ui.form.custMulti = false;
+    ui.form.customerIds = [cust.id];
+    ui.view = 'order';
+    closeModal();
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    render();
+    toast('欢迎，' + cust.name + (cust.super ? '（super 账号）' : '（客户模式）'));
+    return true;
+  } catch (e) {
+    console.error(e);
+    toast('登录失败：' + ((e && e.message) || '请检查链接或网络'));
+    return false;
   }
-  const superSlot = superSlotFromLogin(raw);
-  const isTestLogin = raw === 'test1';
-  let cust = null;
-  if (superSlot) {
-    cust = { id: superSlot, name: superLoginName(superSlot), super: true };
-  } else if (isTestLogin) {
-    let hit = db.customers.find((c) => c.name === 'test1');
-    if (!hit) { hit = { id: 'test01', name: 'test1' }; db.customers.push(hit); save(); if (cloudConfigured()) { try { cloudPush(false); } catch (e) {} } }
-    cust = { id: hit.id, name: hit.name };
-  } else {
-    const m = raw.match(/^([a-z]+)([0-9])$/);
-    if (!m || m[2] !== CUSTOMER_MODE_DIGIT) { toast('链接里的密码不对，请检查'); return false; }
-    const hit = db.customers.find((c) => nameInitials(c.name) === m[1]);
-    if (!hit) { toast('链接里的密码不对，请检查'); return false; }
-    cust = { id: hit.id, name: hit.name };
-  }
-  if (acc) {
-    const a = acc.toLowerCase();
-    const allowed = [cust.name, cust.id, nameInitials(cust.name), cust.super ? cust.id : '', cust.super ? superLoginName(cust.id) : '']
-      .filter(Boolean).map((x) => String(x).toLowerCase());
-    if (!allowed.includes(a) && a !== raw.replace(/[0-9]+$/, '')) {
-      toast('链接里的账号和密码不匹配，请检查');
-      return false;
-    }
-  }
-  custSession = cust;
-  try { localStorage.setItem(CUST_LS_KEY, JSON.stringify(custSession)); } catch (e) {}
-  ui.form.custMulti = false;
-  ui.form.customerIds = [cust.id];
-  ui.view = 'order';
-  closeModal();
-  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-  render();
-  return true;
 }
 function exitCustomerMode() {
+  const wasCustomerToken = cloudCfg.role === 'customer' || cloudCfg.role === 'super';
   custSession = null;
   editingOrderId = '';
   try { localStorage.removeItem(CUST_LS_KEY); } catch (e) {}
   clearOrderForm();
   ui.form.customerIds = [];
+  if (wasCustomerToken) {
+    clearCloudCfg();
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    location.reload();
+    return;
+  }
   render();
   toast('已退出客户模式');
 }
@@ -2490,23 +2458,14 @@ function clearOrderForm() {
   ui.form.deliverAt = '';
 }
 
-/* ===== 飞书通知（新单 + 订单修改）===== */
-function feishuWebhookUrl() {
-  const st = ensureSettings();
-  return String(st.feishuWebhook || '').trim();
-}
-function sendFeishuText(text) {
-  const url = feishuWebhookUrl();
-  if (!url) return Promise.resolve(false);
-  const body = JSON.stringify({ msg_type: 'text', content: { text } });
-  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
-  const normal = fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctrl ? ctrl.signal : undefined })
-    .then((r) => r.json().then((j) => !!(r.ok && (j.code === 0 || j.StatusCode === 0))).catch(() => r.ok));
-  return normal.catch(() => fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body })
+/* ===== 消息通知（通过 Edge Function 转发；Webhook 只存在 Supabase Secrets，不下发前端）===== */
+function sendServerNotify(text, test) {
+  if (!cloudConfigured() || !text) return Promise.resolve(false);
+  const payload = { text: text };
+  if (test) payload.test = true;
+  return cloudCall('notify', payload)
     .then(() => true)
-    .catch(() => false))
-    .finally(() => { if (timer) clearTimeout(timer); });
+    .catch((e) => { console.warn('通知发送失败', e); return false; });
 }
 function feishuOrderText(o, title, note) {
   const lines = [title || '🔔 新到一单（自助点单）', '顾客：' + (o.customerName || '')];
@@ -2524,87 +2483,20 @@ function feishuOrderText(o, title, note) {
   return lines.join('\n');
 }
 function notifyFeishuOrder(o) {
-  if (!feishuWebhookUrl() || !o) return;
-  sendFeishuText(feishuOrderText(o));
+  if (!cloudConfigured() || !o) return;
+  sendServerNotify(feishuOrderText(o));
 }
 function notifyFeishuOrderModified(o, title, note) {
-  if (!feishuWebhookUrl() || !o) return;
-  sendFeishuText(feishuOrderText(o, title, note));
+  if (!cloudConfigured() || !o) return;
+  sendServerNotify(feishuOrderText(o, title, note));
 }
-function saveFeishuWebhook() {
-  const el = document.getElementById('feishuWebhookInput');
-  const v = el ? el.value.trim() : '';
-  if (v && !/^https:\/\/(open\.feishu\.cn|open\.larksuite\.com)\/open-apis\/bot\/v2\/hook\//.test(v)) {
-    toast('Webhook 地址不对，应以 https://open.feishu.cn/open-apis/bot/v2/hook/ 开头');
-    return;
-  }
-  ensureSettings().feishuWebhook = v;
-  save();
-  render();
-  toast(v ? '飞书通知已保存' : '已关闭飞书通知');
-}
+function notifyDingOrderModified() { /* 通知统一由服务器端发送（优先飞书） */ }
 function testFeishuNotify() {
-  const el = document.getElementById('feishuWebhookInput');
-  if (el) ensureSettings().feishuWebhook = el.value.trim();
-  if (!feishuWebhookUrl()) { toast('请先粘贴并保存飞书机器人 Webhook 地址'); return; }
+  if (!cloudConfigured()) { toast('请先在「云端同步」用炊事员密码登录'); return; }
+  if (cloudCfg.role !== 'owner') { toast('只有炊事员可以发送测试通知'); return; }
   toast('正在发送测试通知…');
-  sendFeishuText('🔔 测试通知：Amazing! 飞书通知已连接成功（新单 + 订单修改）').then((ok) => toast(ok ? '测试通知已发送，请查看飞书' : '发送失败，请检查 Webhook 地址'));
-}
-
-/* ===== 钉钉订单修改通知 ===== */
-function dingWebhookUrl() {
-  const st = ensureSettings();
-  return String(st.dingWebhook || '').trim();
-}
-function sendDingText(text) {
-  const url = dingWebhookUrl();
-  if (!url) return Promise.resolve(false);
-  const body = JSON.stringify({ msgtype: 'text', text: { content: text } });
-  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
-  const normal = fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctrl ? ctrl.signal : undefined })
-    .then((r) => r.json().then((j) => !!(r.ok && (j.errcode === 0 || j.errcode === undefined))).catch(() => r.ok));
-  return normal.catch(() => fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body })
-    .then(() => true)
-    .catch(() => false))
-    .finally(() => { if (timer) clearTimeout(timer); });
-}
-function dingOrderModifiedText(o, title, note) {
-  const lines = [title, '顾客：' + (o.customerName || '')];
-  const items = (o.items || []).map((it) => {
-    const flav = String(it.remark || '').trim();
-    return (it.name || '') + '×' + (it.qty || 1) + (flav ? '（' + flav + '）' : '');
-  });
-  if (items.length) lines.push('菜品：' + items.join('、'));
-  lines.push('合计：¥' + (o.total != null ? o.total : ''));
-  const dt = String(o.deliverAt || '').replace('T', ' ');
-  if (dt) lines.push('配送：' + dt);
-  if (o.orderNo) lines.push('单号：' + o.orderNo);
-  if (note) lines.push(note);
-  return lines.join('\n');
-}
-function notifyDingOrderModified(o, title, note) {
-  if (!dingWebhookUrl() || !o) return;
-  sendDingText(dingOrderModifiedText(o, title, note));
-}
-function saveDingWebhook() {
-  const el = document.getElementById('dingWebhookInput');
-  const v = el ? el.value.trim() : '';
-  if (v && !/^https:\/\/oapi\.dingtalk\.com\/robot\/send\?access_token=/.test(v)) {
-    toast('Webhook 地址不对，应以 https://oapi.dingtalk.com/robot/send?access_token= 开头');
-    return;
-  }
-  ensureSettings().dingWebhook = v;
-  save();
-  render();
-  toast(v ? '钉钉通知已保存' : '已关闭钉钉通知');
-}
-function testDingNotify() {
-  const el = document.getElementById('dingWebhookInput');
-  if (el) ensureSettings().dingWebhook = el.value.trim();
-  if (!dingWebhookUrl()) { toast('请先粘贴并保存钉钉机器人 Webhook 地址'); return; }
-  toast('正在发送测试通知…');
-  sendDingText('🔔 测试通知：Amazing! 订单修改钉钉通知已连接成功').then((ok) => toast(ok ? '测试通知已发送，请查看钉钉' : '发送失败，请检查 Webhook 地址'));
+  sendServerNotify('🔔 测试通知：Amazing! 飞书通知已连接成功（新单 + 订单修改）', true)
+    .then((ok) => toast(ok ? '测试通知已发送，请查看飞书' : '发送失败，请检查服务器 Webhook 配置'));
 }
 
 function savePendingOrder() {
@@ -5541,7 +5433,7 @@ async function buildOfflineHtmlSource() {
     }
   }
   const seedPayload = JSON.stringify(JSON.stringify(db)).replace(/</g, '\\u003c');
-  const cfgPayload = JSON.stringify(JSON.stringify({ url: cloudCfg.url || CLOUD_QUICK.url, key: cloudCfg.key || CLOUD_QUICK.key })).replace(/</g, '\\u003c');
+  const cfgPayload = JSON.stringify(JSON.stringify({ url: CLOUD_QUICK.url, key: CLOUD_QUICK.key })).replace(/</g, '\\u003c');
   const metaPayload = JSON.stringify(JSON.stringify(Object.assign({}, cloudMeta, { localUpdatedAt: cloudMeta.localUpdatedAt || Date.now() }))).replace(/</g, '\\u003c');
   const lsSet = function (k, v) { return 'try{if(!localStorage.getItem(' + JSON.stringify(k) + ')){localStorage.setItem(' + JSON.stringify(k) + ',' + v + ');}}catch(e){}'; };
   const seedTag = OFF_OPEN_TAG + lsSet(STORE_KEY, seedPayload) + lsSet(CLOUD_LS_KEY, cfgPayload) + lsSet(CLOUD_META_KEY, metaPayload) + OFF_CLOSE_TAG;
@@ -5735,14 +5627,9 @@ function viewSettings() {
 
   const notifyHTML = `
   <section class="panel" style="margin-bottom:16px">
-    <div class="panel-title"><h2>飞书通知</h2></div>
-    ${srow('飞书机器人 Webhook', `<input id="feishuWebhookInput" type="url" value="${esc(st.feishuWebhook || '')}" placeholder="粘贴飞书自定义机器人的 Webhook 地址" style="flex:1;min-width:220px;border:1px solid #e3dccb;border-radius:10px;padding:9px 11px;font-size:14px"><button type="button" class="btn btn-primary btn-sm" onclick="saveFeishuWebhook()">保存</button><button type="button" class="btn btn-ghost btn-sm" onclick="testFeishuNotify()">发送测试</button>`)}
-    <div class="summary-hint" style="margin-top:4px">顾客或 super 账号提交新单、顾客修改订单或请求修改订单时，立刻发飞书通知。设置方法：飞书新建一个只有自己的群 → 群设置 → 群机器人 → 添加机器人 → 自定义机器人 → 复制 Webhook 地址粘贴到这里并保存；如果机器人设置了关键词，请把关键词设为「订单」。</div>
-  </section>
-  <section class="panel" style="margin-bottom:16px">
-    <div class="panel-title"><h2>钉钉订单修改通知</h2></div>
-    ${srow('钉钉机器人 Webhook', `<input id="dingWebhookInput" type="url" value="${esc(st.dingWebhook || '')}" placeholder="粘贴钉钉自定义机器人的 Webhook 地址" style="flex:1;min-width:220px;border:1px solid #e3dccb;border-radius:10px;padding:9px 11px;font-size:14px"><button type="button" class="btn btn-primary btn-sm" onclick="saveDingWebhook()">保存</button><button type="button" class="btn btn-ghost btn-sm" onclick="testDingNotify()">发送测试</button>`)}
-    <div class="summary-hint" style="margin-top:4px">顾客修改订单或请求修改订单时，立刻发钉钉通知。设置方法：钉钉群 → 群设置 → 机器人 → 添加机器人 → 自定义 → 复制 Webhook 地址粘贴到这里并保存；如果机器人设置了关键词，请把关键词设为「订单」。</div>
+    <div class="panel-title"><h2>消息通知</h2></div>
+    ${srow('飞书机器人 Webhook', `<span class="summary-hint" style="flex:1">已保存在 Supabase 服务器端（FEISHU_WEBHOOK），不再放在前端或云端账本里。</span><button type="button" class="btn btn-ghost btn-sm" onclick="testFeishuNotify()">发送测试</button>`)}
+    <div class="summary-hint" style="margin-top:4px">顾客或 super 账号提交新单、修改订单、请求修改或取消订单时，由 Edge Function 服务器转发飞书通知。如需更换 Webhook，请到 Supabase 项目 → Edge Functions → Secrets 修改 FEISHU_WEBHOOK。</div>
   </section>`;
 
   const offlineHTML = `
@@ -6251,20 +6138,17 @@ function applyData(parsed) {
      { id:'default', data:{customers,dishes,flavors,orders,settings}, updated_at }
    钥匙只保存在本机（localStorage 永久 + 60 天 cookie 备份），不写进网页源码。
    ========================================================= */
-const CLOUD_LS_KEY = 'zhanggui_cloud_v1';
+const CLOUD_LS_KEY = 'zhanggui_cloud_v3';
 const CLOUD_META_KEY = 'zhanggui_cloud_meta_v1';
-const CLOUD_COOKIE = 'zhanggui_cloud';
+const CLOUD_COOKIE = 'zhanggui_cloud_v3';
 const CLOUD_COOKIE_DAYS = 60;
 const CLOUD_ROW_ID = 'default';
-/* 快捷凭证：把本页要用的 Supabase 地址和 publishable key 打包成一个快捷密码，
-   在「设置 → 云端同步 → 密码登录」里只输密码就能连上（publishable key 本来就是给网页用的公开钥匙）。 */
+/* 新加坡节点：浏览器只带 publishable key 调 Edge Function，数据库 key、主人密码、Webhook 都在服务器端 */
 const CLOUD_QUICK = {
-  pass: '120708114514',
-  url: 'https://nbusvkcdxhqmefjxkjdc.supabase.co',
-  key: 'sb_publishable_W0B5IbnWsuMNzsBQQbAlLw_DMMm9tL5'
+  url: 'https://ojdtlsqmloqynjbfsoie.supabase.co',
+  key: 'sb_publishable_x49zG2KNmJ4sRqkvEH3-EA_60UuL7RA'
 };
-let cloudCfg = { url: '', key: '' };
-let cloudDraft = { url: '', key: '' };
+let cloudCfg = { url: '', key: '', token: '', role: '' };
 let cloudMeta = { localUpdatedAt: 0, lastPushAt: 0, lastPullAt: 0, lastSnapAt: 0, lastSnapJson: '', remoteSummary: null, remoteAt: 0 };
 let cloudState = { status: 'idle', msg: '' };
 let cloudPushTimer = null;
@@ -6279,19 +6163,28 @@ function normCloudUrl(u) {
   if (s && !/^https?:\/\//i.test(s)) s = 'https://' + s;
   return s;
 }
-function cloudConfigured() { return !!(cloudCfg.url && cloudCfg.key); }
+function cloudConfigured() { return !!(cloudCfg.url && cloudCfg.key && cloudCfg.token); }
 function dbHasData() { return !!(db.orders.length || db.customers.length || db.dishes.length || db.flavors.length); }
 function loadCloudCfg() {
   let raw = null;
   try { raw = localStorage.getItem(CLOUD_LS_KEY); } catch (e) {}
   if (!raw) {
     try {
-      const m = document.cookie.match(/(?:^|;\s*)zhanggui_cloud=([^;]*)/);
+      const m = document.cookie.match(/(?:^|;\s*)zhanggui_cloud_v3=([^;]*)/);
       if (m && m[1]) raw = decodeURIComponent(m[1]);
     } catch (e) {}
   }
   if (raw) {
-    try { const o = JSON.parse(raw); cloudCfg = { url: normCloudUrl(o.url || ''), key: String(o.key || '').trim() }; } catch (e) {}
+    try {
+      const o = JSON.parse(raw);
+      cloudCfg = {
+        url: normCloudUrl(o.url || CLOUD_QUICK.url),
+        key: String(o.key || CLOUD_QUICK.key).trim(),
+        token: String(o.token || '').trim(),
+        role: String(o.role || '').trim()
+      };
+      if (!cloudCfg.token) cloudCfg = { url: '', key: '', token: '', role: '' };
+    } catch (e) {}
   }
   try {
     const mr = localStorage.getItem(CLOUD_META_KEY);
@@ -6310,7 +6203,7 @@ function loadCloudCfg() {
   } catch (e) {}
 }
 function saveCloudCfg() {
-  const raw = JSON.stringify({ url: cloudCfg.url, key: cloudCfg.key });
+  const raw = JSON.stringify({ url: cloudCfg.url, key: cloudCfg.key, token: cloudCfg.token, role: cloudCfg.role });
   try { localStorage.setItem(CLOUD_LS_KEY, raw); } catch (e) {}
   try {
     document.cookie = CLOUD_COOKIE + '=' + encodeURIComponent(raw)
@@ -6320,7 +6213,7 @@ function saveCloudCfg() {
 }
 function saveCloudMeta() { try { localStorage.setItem(CLOUD_META_KEY, JSON.stringify(cloudMeta)); } catch (e) {} }
 function clearCloudCfg() {
-  cloudCfg = { url: '', key: '' };
+  cloudCfg = { url: '', key: '', token: '', role: '' };
   try { localStorage.removeItem(CLOUD_LS_KEY); } catch (e) {}
   try { document.cookie = CLOUD_COOKIE + '=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
 }
@@ -6355,8 +6248,22 @@ function cloudHeaders(extra) {
     'Content-Type': 'application/json',
     'Accept': 'application/json'
   };
+  if (cloudCfg.token) h['x-zg-token'] = cloudCfg.token;
   if (extra) Object.keys(extra).forEach((k) => { h[k] = extra[k]; });
   return h;
+}
+function cloudFunctionUrl(action) {
+  return normCloudUrl(cloudCfg.url || CLOUD_QUICK.url) + '/functions/v1/zhanggui-api?action=' + encodeURIComponent(action);
+}
+async function cloudCall(action, payload, opts) {
+  if (!cloudConfigured()) throw new Error('请先登录云端');
+  const init = Object.assign({ method: payload === undefined ? 'GET' : 'POST', headers: cloudHeaders() }, opts || {});
+  if (payload !== undefined) init.body = JSON.stringify(payload);
+  const res = await fetch(cloudFunctionUrl(action), init);
+  let j = null;
+  try { j = await res.json(); } catch (e) {}
+  if (!res.ok || !j || j.ok === false) throw new Error((j && j.error) || ('HTTP ' + res.status));
+  return j;
 }
 function setCloudState(status, msg) {
   cloudState.status = status; cloudState.msg = msg || '';
@@ -6379,7 +6286,7 @@ function updateSyncBtn() {
 async function quickSyncNow() {
   if (manualSyncRunning) return;
   if (!cloudConfigured()) {
-    toast('还没连接云同步，已打开设置页，可用快捷密码一键登录');
+    toast('还没登录云端，已打开设置页，用炊事员密码登录即可');
     location.hash = '#settings';
     setTimeout(() => {
       const el = document.getElementById('cloudSection');
@@ -6415,42 +6322,21 @@ function scheduleCloudPush() {
   clearTimeout(cloudPushTimer);
   cloudPushTimer = setTimeout(() => { cloudPush(false); }, 1500);
 }
-async function cloudFetch(path, opts) {
-  if (!cloudConfigured()) throw new Error('未配置云端地址和密钥');
-  const res = await fetch(cloudCfg.url + '/rest/v1/' + path, Object.assign({ headers: cloudHeaders() }, opts || {}));
-  if (!res.ok) {
-    let t = ''; try { t = await res.text(); } catch (e) {}
-    throw new Error('HTTP ' + res.status + (t ? ' ' + t.slice(0, 160) : ''));
-  }
-  return res;
-}
-async function cloudTest() {
-  const res = await cloudFetch('ledger?id=eq.' + CLOUD_ROW_ID + '&select=id,updated_at');
-  const rows = await res.json();
-  return Array.isArray(rows) ? rows : [];
-}
 async function cloudPush(manual) {
-  if (!cloudConfigured()) { if (manual) toast('请先保存云端地址和密钥'); return false; }
+  if (!cloudConfigured()) { if (manual) toast('请先在「云端同步」用炊事员密码登录'); return false; }
   if (cloudPushing) { cloudPushAgain = true; return false; }
   cloudPushing = true;
   try {
     setCloudState('syncing', '正在上传…');
-    const body = JSON.stringify({ id: CLOUD_ROW_ID, data: cloudDataToCSVText(), updated_at: bjISO() });
-    const res = await fetch(cloudCfg.url + '/rest/v1/ledger', {
-      method: 'POST',
-      keepalive: true,
-      headers: cloudHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-      body
-    });
-    if (!res.ok) { let t = ''; try { t = await res.text(); } catch (e) {} throw new Error('HTTP ' + res.status + (t ? ' ' + t.slice(0, 160) : '')); }
+    await cloudCall('push', { data: cloudPayload() }, { keepalive: true });
     cloudMeta.lastPushAt = Date.now();
     cloudMeta.localUpdatedAt = Math.max(cloudMeta.localUpdatedAt || 0, cloudMeta.lastPushAt);
     cloudMeta.remoteSummary = cloudSummaryOf(db);
     cloudMeta.remoteAt = cloudMeta.lastPushAt;
     saveCloudMeta();
     setCloudState('ok', '已上传 ' + fmtClock(Date.now()));
-    cloudMaybeSnapshot(false).catch(() => {});
-    if (manual) toast('已上传到云端（CSV）');
+    if (cloudCfg.role === 'owner') cloudMaybeSnapshot(false).catch(() => {});
+    if (manual) toast('已上传到云端');
     return true;
   } catch (e) {
     console.error(e);
@@ -6463,9 +6349,9 @@ async function cloudPush(manual) {
   }
 }
 async function cloudPullRaw() {
-  const res = await cloudFetch('ledger?id=eq.' + CLOUD_ROW_ID + '&select=data,updated_at');
-  const rows = await res.json();
-  return (Array.isArray(rows) && rows.length) ? rows[0] : null;
+  const j = await cloudCall('pull');
+  if (!j || !j.data) return null;
+  return { id: CLOUD_ROW_ID, data: j.data, updated_at: j.updated_at || bjISO() };
 }
 function applyCloudData(row) {
   cloudSuppress = true;
@@ -6513,7 +6399,7 @@ function cloudSnapKey(payload) {
   return JSON.stringify({ c: payload.customers, d: payload.dishes, f: payload.flavors, o: payload.orders, e: payload.expenses || [], t: payload.trashOrders || [], p: payload.superPerms || {}, s: payload.settings });
 }
 async function cloudMaybeSnapshot(force) {
-  if (!cloudConfigured()) return;
+  if (!cloudConfigured() || cloudCfg.role !== 'owner') return;
   const now = Date.now();
   if (!force && cloudMeta.lastSnapAt && now - cloudMeta.lastSnapAt < CLOUD_SNAP_INTERVAL) return;
   const payload = cloudPayload();
@@ -6523,33 +6409,20 @@ async function cloudMaybeSnapshot(force) {
   cloudMeta.lastSnapJson = key;
   saveCloudMeta();
   try {
-    const res = await fetch(cloudCfg.url + '/rest/v1/ledger', {
-      method: 'POST',
-      keepalive: true,
-      headers: cloudHeaders({ 'Prefer': 'return=minimal' }),
-      body: JSON.stringify({ id: cloudSnapshotId(now), data: cloudDataToCSVText(payload), updated_at: bjISO(now) })
-    });
-    if (!res.ok) console.warn('云端历史快照写入失败 HTTP ' + res.status);
+    await cloudCall('snapshot', { id: cloudSnapshotId(now), data: payload, updated_at: bjISO(now) }, { keepalive: true });
   } catch (e) { console.warn('云端历史快照写入失败', e); }
 }
 async function cloudFetchHistory() {
-  const res = await cloudFetch('ledger?id=like.h_*&select=id,updated_at,data&order=updated_at.desc&limit=' + (CLOUD_SNAP_KEEP + 1));
-  const rows = await res.json();
-  return Array.isArray(rows) ? rows : [];
+  const j = await cloudCall('history_list', { limit: CLOUD_SNAP_KEEP + 1 });
+  return Array.isArray(j.rows) ? j.rows : [];
 }
 async function cloudGetSnapshot(id) {
-  const res = await cloudFetch('ledger?id=eq.' + encodeURIComponent(id) + '&select=id,updated_at,data');
-  const rows = await res.json();
-  return (Array.isArray(rows) && rows.length) ? rows[0] : null;
+  const j = await cloudCall('history_get', { id: id });
+  return j && j.row ? j.row : null;
 }
 async function cloudPruneHistory() {
   try {
-    const res = await cloudFetch('ledger?id=like.h_*&select=id&order=updated_at.desc&offset=' + CLOUD_SNAP_KEEP + '&limit=200');
-    const old = await res.json();
-    if (!Array.isArray(old) || !old.length) return;
-    const ids = old.map((x) => x.id).filter(Boolean);
-    if (!ids.length) return;
-    await cloudFetch('ledger?id=in.(' + ids.join(',') + ')', { method: 'DELETE' });
+    await cloudCall('history_prune', { keep: CLOUD_SNAP_KEEP });
   } catch (e) { console.warn('清理旧历史快照失败', e); }
 }
 async function openCloudHistory() {
@@ -6714,21 +6587,15 @@ async function cloudBootSync(silent) {
   } finally { cloudSyncing = false; }
 }
 async function cloudConnectSave() {
-  const urlEl = document.getElementById('cloudUrlInput');
-  const keyEl = document.getElementById('cloudKeyInput');
-  const url = normCloudUrl(urlEl ? urlEl.value : '');
-  const key = (keyEl ? keyEl.value : '').trim();
-  cloudDraft = { url: url, key: key };
-  if (!url) { toast('请填写 Project URL'); return; }
-  if (!/^https:\/\/.+/i.test(url)) { toast('Project URL 应以 https:// 开头'); return; }
-  if (!key) { toast('请填写 anon / publishable key'); return; }
-  cloudCfg = { url: url, key: key };
-  setCloudState('syncing', '正在连接云端…');
+  const el = document.getElementById('cloudQuickPass');
+  const pass = (el ? el.value : '').trim();
+  if (!pass) { toast('请输入炊事员密码'); return; }
+  cloudCfg = { url: CLOUD_QUICK.url, key: CLOUD_QUICK.key, token: pass, role: 'owner' };
+  setCloudState('syncing', '正在验证密码…');
   render();
   try {
     const row = await cloudPullRaw();
     saveCloudCfg();
-    cloudDraft = { url: '', key: '' };
     const hasLocal = dbHasData();
     if (!row || !isValidBackup(row.data)) {
       if (hasLocal) { const ok = await cloudPush(true); if (ok) toast('已连接云端，并上传了本机数据'); }
@@ -6745,31 +6612,22 @@ async function cloudConnectSave() {
     }
   } catch (e) {
     console.error(e);
-    cloudCfg = { url: '', key: '' };
-    setCloudState('err', '连接失败：' + ((e && e.message) || ''));
+    clearCloudCfg();
+    setCloudState('err', '登录失败：密码不对或网络异常');
     render();
-    toast('连接失败：' + ((e && e.message) || '请检查地址和密钥'));
+    toast('登录失败：' + ((e && e.message) || '密码不对或网络异常'));
   }
 }
 function cloudDisconnect() {
-  if (!confirm('确定断开云同步吗？云端数据会保留，本机账本不受影响。')) return;
+  if (!confirm('确定退出云端登录吗？云端数据会保留，本机账本不受影响。')) return;
   clearTimeout(cloudPushTimer);
   clearCloudCfg();
   cloudState = { status: 'idle', msg: '' };
   render();
-  toast('已断开云同步');
+  toast('已退出云端登录');
 }
-/* 快捷凭证 · 密码登录：密码对上 → 自动填好地址和密钥并连接 */
+/* 炊事员密码登录：密码交给 Edge Function 验证，不在前端写死 */
 async function cloudQuickConnect() {
-  const el = document.getElementById('cloudQuickPass');
-  const pass = (el ? el.value : '').trim();
-  if (!pass) { toast('请输入快捷密码'); return; }
-  if (pass !== CLOUD_QUICK.pass) { toast('快捷密码不对，再检查一下大小写'); return; }
-  const u = document.getElementById('cloudUrlInput');
-  const k = document.getElementById('cloudKeyInput');
-  if (u) u.value = CLOUD_QUICK.url;
-  if (k) k.value = CLOUD_QUICK.key;
-  cloudDraft = { url: CLOUD_QUICK.url, key: CLOUD_QUICK.key };
   await cloudConnectSave();
 }
 
@@ -6782,32 +6640,24 @@ function cloudSettingsHTML() {
     <div class="panel-title"><h2>云端同步</h2></div>
     <div class="quick-cred">
       <div class="field" style="margin-bottom:6px">
-        <label>快捷凭证 · 密码登录</label>
+        <label>炊事员密码登录</label>
         <div class="quick-cred-row">
-          <input id="cloudQuickPass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入快捷密码，直接连接" onkeydown="if(event.key==='Enter'){event.preventDefault();cloudQuickConnect();}">
-          <button type="button" class="btn btn-primary" onclick="cloudQuickConnect()">密码登录</button>
+          <input id="cloudQuickPass" type="password" autocomplete="current-password" placeholder="输入炊事员密码，连接新加坡节点" onkeydown="if(event.key==='Enter'){event.preventDefault();cloudQuickConnect();}">
+          <button type="button" class="btn btn-primary" onclick="cloudQuickConnect()">登录</button>
         </div>
       </div>
     </div>
-    <div class="quick-cred-sep"><span>或手动填写</span></div>
-    <div class="field">
-      <label>Project URL</label>
-      <input id="cloudUrlInput" type="url" inputmode="url" autocomplete="off" placeholder="https://xxxxx.supabase.co" value="${esc(cloudDraft.url || '')}">
-    </div>
-    <div class="field">
-      <label>anon / publishable key</label>
-      <input id="cloudKeyInput" type="text" autocomplete="off" placeholder="sb_publishable_… 或 eyJ…" value="${esc(cloudDraft.key || '')}">
-    </div>
-    <button type="button" class="btn btn-ghost btn-block" onclick="cloudConnectSave()">保存并连接</button>
+    <div class="summary-hint" style="margin-top:6px">密码只用于向 Supabase Edge Function 验证，网页源码和云端账本里都不保存密码与数据库密钥。</div>
     ${st.status === 'err' ? `<div class="data-status warn" style="margin-top:12px">${esc(st.msg)}</div>` : ''}
   </section>`;
   }
   const statusTxt = st.msg || '已开启';
+  const roleTxt = cloudCfg.role === 'owner' ? '炊事员' : (cloudCfg.role === 'super' ? 'super 账号' : '顾客');
   return `
   <section class="panel" id="cloudSection" style="margin-top:16px">
     <div class="panel-title"><h2>云端同步</h2></div>
     <div class="data-status ${st.status === 'err' ? 'warn' : 'ok'}">
-      <div>云端地址：<strong>${esc(cloudCfg.url)}</strong></div>
+      <div>云端节点：<strong>新加坡 · Edge Function 鉴权</strong>（${esc(roleTxt)}）</div>
       <div class="summary-hint" id="cloudStateHint" style="margin-top:4px">${esc(statusTxt)}</div>
       <div class="summary-hint">最近上传：${fmtDT(cloudMeta.lastPushAt)}　·　最近拉取：${fmtDT(cloudMeta.lastPullAt)}</div>
       ${cloudMeta.remoteSummary ? `<div class="summary-hint" id="cloudSummaryHint" style="margin-top:2px">云端账本：<strong>${esc(cloudSummaryText(cloudMeta.remoteSummary))}</strong>${cloudMeta.remoteAt ? `（${fmtDT(cloudMeta.remoteAt)} 更新）` : ''}</div>` : ''}
@@ -6817,8 +6667,8 @@ function cloudSettingsHTML() {
         <button type="button" class="btn btn-primary btn-block" onclick="cloudPush(true)">立即上传</button>
         <button type="button" class="btn btn-ghost btn-block" onclick="cloudPull(true)">立即拉取</button>
       </div>
-      <button type="button" class="btn btn-ghost btn-block" onclick="openCloudHistory()">云端历史记录（查看 / 恢复）</button>
-      <button type="button" class="btn btn-danger-ghost btn-block" onclick="cloudDisconnect()">断开云同步</button>
+      ${cloudCfg.role === 'owner' ? `<button type="button" class="btn btn-ghost btn-block" onclick="openCloudHistory()">云端历史记录（查看 / 恢复）</button>` : ''}
+      <button type="button" class="btn btn-danger-ghost btn-block" onclick="cloudDisconnect()">退出云端登录</button>
     </div>
   </section>`;
 }
@@ -7154,10 +7004,10 @@ function buildSimpleXlsxBlob(sheetName, rows2D) {
   return new Blob([...chunks, ...central, endRec], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 async function cloudFetchAllRawRows() {
-  if (!cloudConfigured()) throw new Error('请先在设置里配置云同步');
-  const res = await cloudFetch('ledger?select=id,updated_at,data&order=updated_at.desc');
-  const rows = await res.json();
-  return Array.isArray(rows) ? rows : [];
+  if (!cloudConfigured()) throw new Error('请先在设置里登录云端');
+  if (cloudCfg.role !== 'owner') throw new Error('只有炊事员可以导出云端原始表');
+  const j = await cloudCall('raw_export');
+  return Array.isArray(j.rows) ? j.rows : [];
 }
 async function exportCloudRawTableXLSX() {
   try {
@@ -7455,8 +7305,8 @@ if (!ui.ordersDate) ui.ordersDate = dateKey(new Date(Date.now() + 86400000));
 updateToday();
 render();
 initFileBinding();
-cloudBootSync(false);
 if (autoLoginParams().pwd) { setTimeout(() => { autoLoginFromQuery(); }, 0); }
+else cloudBootSync(false);
 function cloudFlushPending() {
   if (!cloudConfigured() || !cloudPushTimer) return;
   clearTimeout(cloudPushTimer); cloudPushTimer = null;
