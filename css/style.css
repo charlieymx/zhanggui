@@ -1,0 +1,658 @@
+/* ===== 基础 ===== */
+*{box-sizing:border-box} /* 样式：*，包含 盒模型计算方式 */
+html,body{margin:0;padding:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent} /* 样式：html,body，包含 外边距、内边距、-webkit-text-size-adjust、点击高亮色 */
+body{background:#f5f2ea;color:#20302a;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh} /* 样式：body，包含 背景、文字颜色、字体族、字体平滑、最小高度 */
+button{font-family:inherit;cursor:pointer;touch-action:manipulation} /* 样式：button，包含 字体族、鼠标指针、触摸行为 */
+input,textarea,select{font-family:inherit} /* 样式：input,textarea,select，包含 字体族 */
+a{color:inherit;text-decoration:none} /* 样式：a，包含 文字颜色、文本装饰 */
+h1,h2,h3{margin:0} /* 样式：h1,h2,h3，包含 外边距 */
+.container{max-width:1160px;margin:0 auto;padding:26px 20px 90px} /* 样式：主内容容器（.container），包含 最大宽度、外边距、内边距 */
+
+/* ===== 顶栏 ===== */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(245,242,234,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #e6dfd0} /* 样式：顶栏（.topbar），包含 定位方式、顶部距离、层叠层级、背景、毛玻璃背景、毛玻璃背景（WebKit）、下边框 */
+.topbar-inner{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px} /* 样式：顶栏（.topbar-inner），包含 最大宽度、外边距、内边距、显示方式、交叉轴对齐、元素间距 */
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0} /* 样式：品牌区（.brand），包含 显示方式、交叉轴对齐、元素间距、收缩比例 */
+.brand-mark{width:38px;height:38px;border-radius:12px;background:#1f6f54;color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:900;font-size:20px} /* 样式：品牌区（.brand-mark），包含 宽度、高度、圆角、背景、文字颜色、显示方式、交叉轴对齐、主轴对齐、字体族、字重、字号 */
+.brand-word{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:23px;letter-spacing:.4px;color:#1f6f54;line-height:1;padding:0 4px 0 2px;user-select:none} /* 样式：品牌区（.brand-word），包含 字体族、字体风格、字重、字号、字间距、文字颜色、行高、内边距、是否可选中 */
+.brand-name{font-weight:700;font-size:17px;line-height:1.2;letter-spacing:.5px} /* 样式：品牌区（.brand-name），包含 字重、字号、行高、字间距 */
+.brand-sub{font-size:11px;color:#7b857d;letter-spacing:1px;margin-top:2px} /* 样式：品牌区（.brand-sub），包含 字号、文字颜色、字间距、上外边距 */
+.nav{display:flex;gap:4px;background:#ece7da;border-radius:999px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%} /* 样式：模块导航（.nav），包含 显示方式、元素间距、背景、圆角、内边距、横向溢出、滚动条宽度、最大宽度 */
+.nav::-webkit-scrollbar{display:none} /* 样式：模块导航::-webkit-scrollbar（.nav::-webkit-scrollbar），包含 显示方式 */
+.nav a{padding:7px 14px;border-radius:999px;font-size:14px;color:#5d6a61;white-space:nowrap;font-weight:500;transition:.15s} /* 样式：模块导航 a（.nav a），包含 内边距、圆角、字号、文字颜色、空白处理、字重、过渡动画 */
+.nav a:hover{color:#1f6f54} /* 样式：模块导航 a:hover（.nav a:hover），包含 文字颜色 */
+.nav a.active{background:#1f6f54;color:#fff;box-shadow:0 2px 6px rgba(31,111,84,.25)} /* 样式：模块导航 a选中态（.nav a.active），包含 背景、文字颜色、阴影 */
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px} /* 样式：右上工具区（.top-right），包含 左外边距、显示方式、交叉轴对齐、元素间距 */
+.sync-btn{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#5d6a61;border:1px solid #ddd5c4;background:#faf7f0;flex:0 0 auto;position:relative;padding:0} /* 样式：云同步按钮（.sync-btn），包含 宽度、高度、圆角、显示方式、交叉轴对齐、主轴对齐、文字颜色、边框、背景、弹性伸缩、定位方式、内边距 */
+.sync-btn svg{width:18px;height:18px} /* 样式：云同步按钮 svg（.sync-btn svg），包含 宽度、高度 */
+.sync-btn:hover{color:#1f6f54;border-color:#1f6f54} /* 样式：云同步按钮:hover（.sync-btn:hover），包含 文字颜色、边框颜色 */
+.sync-btn .sync-dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#c6ccc5;border:2px solid #f6f2e8;box-sizing:border-box} /* 样式：云同步按钮 同步状态点（.sync-btn .sync-dot），包含 定位方式、右侧距离、底部距离、宽度、高度、圆角、背景、边框、盒模型计算方式 */
+.sync-btn.connected{color:#1f6f54} /* 样式：云同步按钮connected（.sync-btn.connected），包含 文字颜色 */
+.sync-btn.connected .sync-dot{background:#1f6f54} /* 样式：云同步按钮connected 同步状态点（.sync-btn.connected .sync-dot），包含 背景 */
+.sync-btn.err{color:#b94336;border-color:#e2b6b0} /* 样式：云同步按钮错误（.sync-btn.err），包含 文字颜色、边框颜色 */
+.sync-btn.err .sync-dot{background:#b94336} /* 样式：云同步按钮错误 同步状态点（.sync-btn.err .sync-dot），包含 背景 */
+@keyframes spinCw{to{transform:rotate(360deg)}} /* 定义动画：spinCw{to{transform:rotate(360deg)}} */
+.sync-btn.spinning svg{animation:spinCw .85s linear infinite} /* 样式：云同步按钮spinning svg（.sync-btn.spinning svg），包含 动画 */
+.settings-gear{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#5d6a61;border:1px solid #ddd5c4;background:#faf7f0;flex:0 0 auto} /* 样式：设置齿轮（.settings-gear），包含 宽度、高度、圆角、显示方式、交叉轴对齐、主轴对齐、文字颜色、边框、背景、弹性伸缩 */
+.settings-gear svg{width:19px;height:19px} /* 样式：设置齿轮 svg（.settings-gear svg），包含 宽度、高度 */
+.settings-gear:hover{color:#1f6f54;border-color:#1f6f54} /* 样式：设置齿轮:hover（.settings-gear:hover），包含 文字颜色、边框颜色 */
+.settings-gear.active{background:#1f6f54;border-color:#1f6f54;color:#fff} /* 样式：设置齿轮选中态（.settings-gear.active），包含 背景、边框颜色、文字颜色 */
+.today{font-size:12.5px;color:#7b857d;white-space:nowrap} /* 样式：今天日期（.today），包含 字号、文字颜色、空白处理 */
+.data-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd5c4;background:#fff;border-radius:10px;padding:6px 11px;font-size:12.5px;font-weight:600;color:#33443b;white-space:nowrap} /* 样式：data-btn（.data-btn），包含 显示方式、交叉轴对齐、元素间距、边框、背景、圆角、内边距、字号、字重、文字颜色、空白处理 */
+.data-btn:hover{border-color:#b9ad95;background:#faf7f0} /* 样式：data-btn:hover（.data-btn:hover），包含 边框颜色、背景 */
+.dot{width:7px;height:7px;border-radius:50%;background:#c9c2b2;display:inline-block;flex-shrink:0} /* 样式：圆点（.dot），包含 宽度、高度、圆角、背景、显示方式、收缩比例 */
+.dot.on{background:#1f6f54} /* 样式：圆点on（.dot.on），包含 背景 */
+
+/* ===== 通用 ===== */
+.page-head{margin-bottom:18px} /* 样式：页面标题栏（.page-head），包含 下外边距 */
+.page-head h1{margin:0 0 5px;font-size:22px;font-weight:800;letter-spacing:.3px} /* 样式：页面标题栏 h1（.page-head h1），包含 外边距、字号、字重、字间距 */
+.page-head p{margin:0;color:#77837a;font-size:13.5px;line-height:1.6} /* 样式：页面标题栏 p（.page-head p），包含 外边距、文字颜色、字号、行高 */
+.panel{background:#fffdf8;border:1px solid #e8e1d2;border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(32,48,42,.03)} /* 样式：内容面板（.panel），包含 背景、边框、圆角、内边距、阴影 */
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px} /* 样式：内容面板（.panel-title），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、下外边距 */
+.panel-title h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px} /* 样式：内容面板 h2（.panel-title h2），包含 外边距、字号、字重、显示方式、交叉轴对齐、元素间距 */
+.step-no{width:22px;height:22px;border-radius:50%;background:#e6f1eb;color:#1f6f54;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0} /* 样式：步骤序号（.step-no），包含 宽度、高度、圆角、背景、文字颜色、字号、字重、显示方式、交叉轴对齐、主轴对齐、收缩比例 */
+.link{color:#1f6f54;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap} /* 样式：link（.link），包含 文字颜色、字号、字重、鼠标指针、空白处理 */
+.link:hover{text-decoration:underline} /* 样式：link:hover（.link:hover），包含 文本装饰 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;transition:.15s;background:#fff;color:#20302a;white-space:nowrap} /* 样式：按钮（.btn），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、边框、圆角、内边距、字号、字重、过渡动画、背景、文字颜色、空白处理 */
+.btn:disabled{opacity:.45;cursor:not-allowed} /* 样式：按钮:disabled（.btn:disabled），包含 透明度、鼠标指针 */
+.btn-primary{background:#1f6f54;color:#fff} /* 样式：按钮（.btn-primary），包含 背景、文字颜色 */
+.btn-primary:hover:not(:disabled){background:#185a44} /* 样式：按钮:hover:not(:disabled)（.btn-primary:hover:not(:disabled)），包含 背景 */
+.btn-amber{background:#c98a1b;color:#fff} /* 样式：按钮（.btn-amber），包含 背景、文字颜色 */
+.btn-amber:hover:not(:disabled){background:#b07713} /* 样式：按钮:hover:not(:disabled)（.btn-amber:hover:not(:disabled)），包含 背景 */
+.btn-ghost{background:#fff;border-color:#ddd5c4;color:#33443b} /* 样式：按钮（.btn-ghost），包含 背景、边框颜色、文字颜色 */
+.btn-ghost:hover:not(:disabled){border-color:#b9ad95;background:#faf7f0} /* 样式：按钮:hover:not(:disabled)（.btn-ghost:hover:not(:disabled)），包含 边框颜色、背景 */
+.btn-danger-ghost{background:#fff;border-color:#ecc9c2;color:#b94336} /* 样式：按钮（.btn-danger-ghost），包含 背景、边框颜色、文字颜色 */
+.btn-danger-ghost:hover:not(:disabled){background:#fbeae6} /* 样式：按钮:hover:not(:disabled)（.btn-danger-ghost:hover:not(:disabled)），包含 背景 */
+.btn-sm{padding:6px 11px;font-size:12.5px;border-radius:9px} /* 样式：按钮（.btn-sm），包含 内边距、字号、圆角 */
+.btn-lg{padding:13px 20px;font-size:15px;border-radius:14px} /* 样式：按钮（.btn-lg），包含 内边距、字号、圆角 */
+.btn-block{width:100%} /* 样式：按钮（.btn-block），包含 宽度 */
+.avatar{width:30px;height:30px;border-radius:50%;background:#efe9da;color:#6b6047;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;flex-shrink:0} /* 样式：头像（.avatar），包含 宽度、高度、圆角、背景、文字颜色、显示方式、交叉轴对齐、主轴对齐、字重、字号、收缩比例 */
+.empty{padding:28px 16px;text-align:center;color:#8b948d;font-size:13.5px;line-height:1.7;border:1px dashed #ddd5c4;border-radius:14px;background:#fcfaf4} /* 样式：空状态（.empty），包含 内边距、文本对齐、文字颜色、字号、行高、边框、圆角、背景 */
+.empty strong{display:block;color:#4a5a51;font-size:14.5px;margin-bottom:4px} /* 样式：空状态 strong（.empty strong），包含 显示方式、文字颜色、字号、下外边距 */
+.summary-hint{font-size:12px;color:#8b948d;line-height:1.55} /* 样式：汇总区（.summary-hint），包含 字号、文字颜色、行高 */
+
+/* ===== 点单 ===== */
+.order-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start} /* 样式：订单（.order-layout），包含 显示方式、网格列、元素间距、交叉轴对齐 */
+.order-main{display:flex;flex-direction:column;gap:18px;min-width:0} /* 样式：订单（.order-main），包含 显示方式、主轴方向、元素间距、最小宽度 */
+.order-side{position:sticky;top:86px} /* 样式：订单（.order-side），包含 定位方式、顶部距离 */
+.cust-list{display:flex;flex-wrap:wrap;gap:10px} /* 样式：顾客（.cust-list），包含 显示方式、允许换行、元素间距 */
+.cust-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 15px 6px 6px;border-radius:999px;border:1.5px solid #e3dccb;background:#fff;font-size:14px;font-weight:500;color:#2a3a32;transition:.15s} /* 样式：顾客（.cust-pill），包含 显示方式、交叉轴对齐、元素间距、内边距、圆角、边框、背景、字号、字重、文字颜色、过渡动画 */
+.cust-pill:hover{border-color:#b9cdc2} /* 样式：顾客:hover（.cust-pill:hover），包含 边框颜色 */
+.cust-pill.active{border-color:#1f6f54;background:#e9f3ee;color:#175543;box-shadow:0 0 0 3px rgba(31,111,84,.08)} /* 样式：顾客选中态（.cust-pill.active），包含 边框颜色、背景、文字颜色、阴影 */
+.cust-pill.active .avatar{background:#1f6f54;color:#fff} /* 样式：顾客选中态 头像（.cust-pill.active .avatar），包含 背景、文字颜色 */
+/* 点单页顾客名旁的今日下单状态点：灰=今天没点过，绿=今天点过 */
+.today-dot{min-width:20px;height:18px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;color:#fff;flex:0 0 auto;box-sizing:border-box} /* 样式：今天日期（.today-dot），包含 最小宽度、高度、内边距、圆角、显示方式、交叉轴对齐、主轴对齐、字号、字重、行高、文字颜色、弹性伸缩、盒模型计算方式 */
+.today-dot.off{background:#d2d7d1;color:#5b645d} /* 样式：今天日期off（.today-dot.off），包含 背景、文字颜色 */
+.today-dot.on{background:#1f6f54;color:#fff} /* 样式：今天日期on（.today-dot.on），包含 背景、文字颜色 */
+.dish-tools{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap} /* 样式：菜品（.dish-tools），包含 显示方式、元素间距、交叉轴对齐、下外边距、允许换行 */
+.search{position:relative;flex:1;min-width:160px} /* 样式：search（.search），包含 定位方式、弹性伸缩、最小宽度 */
+.search input{width:100%;padding:9px 12px 9px 34px;border-radius:11px;border:1px solid #e3dccb;background:#fff;font-size:14px;outline:none;color:#20302a} /* 样式：search input（.search input），包含 宽度、内边距、圆角、边框、背景、字号、轮廓、文字颜色 */
+.search input:focus{border-color:#1f6f54;box-shadow:0 0 0 3px rgba(31,111,84,.1)} /* 样式：search input:focus（.search input:focus），包含 边框颜色、阴影 */
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#9aa49c} /* 样式：search svg（.search svg），包含 定位方式、左侧距离、顶部距离、变换、宽度、高度、文字颜色 */
+.cat-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px} /* 样式：cat-chips（.cat-chips），包含 显示方式、元素间距、允许换行、下外边距 */
+.cat-chip{padding:6px 12px;border-radius:999px;border:1px solid #e3dccb;background:#fff;font-size:12.5px;color:#5d6a61} /* 样式：cat-chip（.cat-chip），包含 内边距、圆角、边框、背景、字号、文字颜色 */
+.cat-chip.active{background:#20302a;color:#fff;border-color:#20302a} /* 样式：cat-chip选中态（.cat-chip.active），包含 背景、文字颜色、边框颜色 */
+.cat-count{font-size:11px;opacity:.65;margin-left:4px} /* 样式：cat-count（.cat-count），包含 字号、透明度、左外边距 */
+.dish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px} /* 样式：菜品（.dish-grid），包含 显示方式、网格列、元素间距 */
+/* 菜品二级菜单：左边一级分类，右边二级菜品 */
+.dish-menu{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start} /* 样式：菜品（.dish-menu），包含 显示方式、网格列、元素间距、交叉轴对齐 */
+.settings-menu{grid-template-columns:132px minmax(0,1fr);transition:grid-template-columns .28s ease,gap .28s ease} /* 样式：设置（.settings-menu），包含 网格列、过渡动画 */
+.settings-side{min-width:0;overflow:hidden;transition:transform .28s ease,opacity .22s ease} /* 样式：设置（.settings-side），包含 最小宽度、溢出处理、过渡动画 */
+.settings-menu.menu-collapsed{grid-template-columns:0 minmax(0,1fr);gap:0} /* 样式：设置menu-collapsed（.settings-menu.menu-collapsed），包含 网格列、元素间距 */
+.settings-menu.menu-collapsed .settings-side{transform:translateX(-110%);opacity:0;pointer-events:none} /* 样式：设置menu-collapsed 设置（.settings-menu.menu-collapsed .settings-side），包含 变换、透明度、指针事件 */
+.settings-menu-toggle{margin-bottom:10px} /* 样式：设置（.settings-menu-toggle），包含 下外边距 */
+.cal-modal{max-width:420px;width:calc(100vw - 28px);padding:20px} /* 样式：日历（.cal-modal），包含 最大宽度、宽度、内边距 */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px} /* 样式：日历（.cal-nav），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、外边距 */
+.cal-nav-btn{width:38px;height:38px;border-radius:10px;border:1px solid #e3dccb;background:#fff;font-size:22px;line-height:1;font-weight:700;color:#20302a;display:flex;align-items:center;justify-content:center} /* 样式：日历（.cal-nav-btn），包含 宽度、高度、圆角、边框、背景、字号、行高、字重、文字颜色、显示方式、交叉轴对齐、主轴对齐 */
+.cal-nav-btn:disabled{opacity:.35} /* 样式：日历:disabled（.cal-nav-btn:disabled），包含 透明度 */
+.cal-title{font-size:17px;font-weight:800;color:#20302a} /* 样式：日历（.cal-title），包含 字号、字重、文字颜色 */
+.cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px} /* 样式：日历,日历（.cal-week,.cal-grid），包含 显示方式、网格列、元素间距 */
+.cal-week span{text-align:center;font-size:12px;font-weight:700;color:#7a887f;padding:4px 0} /* 样式：日历 span（.cal-week span），包含 文本对齐、字号、字重、文字颜色、内边距 */
+.cal-day{height:42px;border:none;border-radius:10px;background:#f7f3e9;font-size:14px;font-weight:700;color:#20302a;padding:0} /* 样式：日历（.cal-day），包含 高度、边框、圆角、背景、字号、字重、文字颜色、内边距 */
+.cal-day:disabled{background:transparent;color:#c4c9c2} /* 样式：日历:disabled（.cal-day:disabled），包含 背景、文字颜色 */
+.cal-day.today{border:1px solid #1f6f54} /* 样式：日历今天日期（.cal-day.today），包含 边框 */
+.cal-day.selected{background:#1f6f54;color:#fff;border-color:#1f6f54} /* 样式：日历下拉框（.cal-day.selected），包含 背景、文字颜色、边框颜色 */
+.cal-hint{margin-top:12px;text-align:center;font-size:12.5px;font-weight:600;color:#7a887f} /* 样式：日历（.cal-hint），包含 上外边距、文本对齐、字号、字重、文字颜色 */
+.settings-picker{display:none;position:relative;margin-bottom:16px} /* 样式：设置（.settings-picker），包含 显示方式、定位方式、下外边距 */
+.settings-menu .deliver-quick{min-width:0;max-width:100%} /* 样式：设置 配送（.settings-menu .deliver-quick），包含 最小宽度、最大宽度 */
+.settings-menu .deliver-quick input,.settings-menu .deliver-quick select{max-width:100%;box-sizing:border-box} /* 样式：设置 配送 input,设置 配送 select（.settings-menu .deliver-quick input,.settings-menu .deliver-quick select），包含 最大宽度、盒模型计算方式 */
+.settings-picker-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #ddd5c4;border-radius:12px;background:#fff;padding:12px 14px;font-size:15px;font-weight:700;color:#20302a;text-align:left} /* 样式：设置（.settings-picker-btn），包含 宽度、显示方式、交叉轴对齐、主轴对齐、元素间距、边框、圆角、背景、内边距、字号、字重、文字颜色、文本对齐 */
+.settings-picker-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* 样式：设置（.settings-picker-label），包含 最小宽度、溢出处理、text-overflow、空白处理 */
+.settings-picker-arrow{font-size:17px;line-height:1;color:#6c7870;flex:0 0 auto;transition:transform .2s ease} /* 样式：设置（.settings-picker-arrow），包含 字号、行高、文字颜色、弹性伸缩、过渡动画 */
+.settings-picker.open .settings-picker-arrow{transform:rotate(180deg)} /* 样式：设置open 设置（.settings-picker.open .settings-picker-arrow），包含 变换 */
+.settings-picker-list{display:none;margin-top:8px;background:#f7f3e9;border:1px solid #ece4d4;border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(32,48,42,.12)} /* 样式：设置（.settings-picker-list），包含 显示方式、上外边距、背景、边框、圆角、内边距、阴影 */
+.settings-picker.open .settings-picker-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;animation:settingsPickerDrop .18s ease} /* 样式：设置open 设置（.settings-picker.open .settings-picker-list），包含 显示方式、网格列、元素间距、动画 */
+.settings-picker-item{border:none;border-radius:9px;background:transparent;padding:10px 8px;font-size:13.5px;font-weight:700;color:#5d6a61;text-align:left} /* 样式：设置（.settings-picker-item），包含 边框、圆角、背景、内边距、字号、字重、文字颜色、文本对齐 */
+.settings-picker-item.active{background:#1f6f54;color:#fff} /* 样式：设置选中态（.settings-picker-item.active），包含 背景、文字颜色 */
+@keyframes settingsPickerDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}} /* 定义动画：settingsPickerDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}} */
+.dish-cat-list{display:flex;flex-direction:column;gap:4px;background:#f7f3e9;border:1px solid #ece4d4;border-radius:14px;padding:6px;position:sticky;top:86px} /* 样式：菜品（.dish-cat-list），包含 显示方式、主轴方向、元素间距、背景、边框、圆角、内边距、定位方式、顶部距离 */
+.dish-cat-btn{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;padding:9px 10px;border:none;border-radius:10px;background:transparent;font-size:13px;font-weight:600;color:#5d6a61;text-align:left;line-height:1.3;transition:.15s} /* 样式：菜品（.dish-cat-btn），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、宽度、内边距、边框、圆角、背景、字号、字重、文字颜色、文本对齐、行高、过渡动画 */
+.dish-cat-btn:hover{background:#efe9da;color:#20302a} /* 样式：菜品:hover（.dish-cat-btn:hover），包含 背景、文字颜色 */
+.dish-cat-btn.active{background:#1f6f54;color:#fff;box-shadow:0 3px 10px rgba(31,111,84,.22)} /* 样式：菜品选中态（.dish-cat-btn.active），包含 背景、文字颜色、阴影 */
+.dish-cat-btn .cat-n{font-size:11px;opacity:.6;font-weight:600;flex:0 0 auto} /* 样式：菜品 cat-n（.dish-cat-btn .cat-n），包含 字号、透明度、字重、弹性伸缩 */
+.dish-cat-btn.active .cat-n{opacity:.85} /* 样式：菜品选中态 cat-n（.dish-cat-btn.active .cat-n），包含 透明度 */
+.dish-cat-btn .cat-picked{font-size:11px;font-weight:800;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#dcae5e;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto} /* 样式：菜品 cat-picked（.dish-cat-btn .cat-picked），包含 字号、字重、最小宽度、高度、内边距、圆角、背景、文字颜色、显示方式、交叉轴对齐、主轴对齐、弹性伸缩 */
+.dish-cat-btn.active .cat-picked{background:#fff;color:#1f6f54} /* 样式：菜品选中态 cat-picked（.dish-cat-btn.active .cat-picked），包含 背景、文字颜色 */
+.dish-pane{min-width:0} /* 样式：菜品（.dish-pane），包含 最小宽度 */
+.dish-pane-head{display:flex;align-items:baseline;gap:8px;margin:2px 2px 10px} /* 样式：菜品（.dish-pane-head），包含 显示方式、交叉轴对齐、元素间距、外边距 */
+.dish-pane-head h3{margin:0;font-size:15px;font-weight:800;color:#20302a} /* 样式：菜品 h3（.dish-pane-head h3），包含 外边距、字号、字重、文字颜色 */
+.dish-pane-head span{font-size:12px;color:#8b948d} /* 样式：菜品 span（.dish-pane-head span），包含 字号、文字颜色 */
+.dish-search-head{font-size:13px;color:#5d6a61;margin-bottom:10px} /* 样式：菜品（.dish-search-head），包含 字号、文字颜色、下外边距 */
+.dish-search-head strong{color:#175543} /* 样式：菜品 strong（.dish-search-head strong），包含 文字颜色 */
+/* 配送时间 */
+.deliver-panel{border-color:#d8c9a6;background:linear-gradient(180deg,#fffdf6,#fff)} /* 样式：配送（.deliver-panel），包含 边框颜色、背景 */
+.deliver-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} /* 样式：配送（.deliver-row），包含 显示方式、元素间距、交叉轴对齐、允许换行 */
+.deliver-row input[type="datetime-local"]{flex:1 1 220px;min-width:180px;border:1px solid #e3dccb;border-radius:11px;padding:10px 12px;font-size:15px;background:#fff;color:#20302a;font-weight:600} /* 样式：配送 input[type="datetime-local"]（.deliver-row input[type="datetime-local"]），包含 弹性伸缩、最小宽度、边框、圆角、内边距、字号、背景、文字颜色、字重 */
+.deliver-time{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#6c7870;font-weight:600;margin-left:auto} /* 样式：配送（.deliver-time），包含 显示方式、交叉轴对齐、元素间距、字号、文字颜色、字重、左外边距 */
+.deliver-time input{border:1px solid #e3dccb;border-radius:10px;padding:7px 9px;font-size:14px;font-weight:700;background:#fff;color:#20302a} /* 样式：配送 input（.deliver-time input），包含 边框、圆角、内边距、字号、字重、背景、文字颜色 */
+.deliver-quick{display:flex;gap:6px;flex-wrap:wrap} /* 样式：配送（.deliver-quick），包含 显示方式、元素间距、允许换行 */
+.dv-chip{padding:7px 13px;border-radius:999px;border:1px solid #e3dccb;background:#fff;font-size:13px;color:#5d6a61;font-weight:600} /* 样式：dv-chip（.dv-chip），包含 内边距、圆角、边框、背景、字号、文字颜色、字重 */
+.dv-chip.active{background:#20302a;color:#fff;border-color:#20302a} /* 样式：dv-chip选中态（.dv-chip.active），包含 背景、文字颜色、边框颜色 */
+/* 多选顾客标签 */
+.summary-custs{display:flex;flex-wrap:wrap;gap:6px} /* 样式：汇总区（.summary-custs），包含 显示方式、允许换行、元素间距 */
+.cust-tag{font-size:12px;padding:4px 9px;border-radius:999px;background:#eef3ee;color:#3f5a4a;border:1px solid #dde7de;cursor:pointer} /* 样式：顾客（.cust-tag），包含 字号、内边距、圆角、背景、文字颜色、边框、鼠标指针 */
+.pay-deliver{font-size:13px;color:#6c7870;background:#faf7ef;border-radius:9px;padding:7px 11px;margin-bottom:10px} /* 样式：pay-deliver（.pay-deliver），包含 字号、文字颜色、背景、圆角、内边距、下外边距 */
+/* 订单页配送条 */
+.deliver-bar{background:#faf7ef;border:1px solid #ece4d4;border-radius:13px;padding:9px 12px;margin-bottom:14px} /* 样式：配送（.deliver-bar），包含 背景、边框、圆角、内边距、下外边距 */
+.deliver-bar-label{font-size:12.5px;font-weight:700;color:#5d6a61} /* 样式：配送（.deliver-bar-label），包含 字号、字重、文字颜色 */
+.deliver-bar select{border:1px solid #e3dccb;border-radius:10px;padding:7px 10px;font-size:13.5px;background:#fff;color:#20302a;font-weight:600} /* 样式：配送 select（.deliver-bar select），包含 边框、圆角、内边距、字号、背景、文字颜色、字重 */
+.order-deliver{font-size:12px;color:#8a5a0d;background:#fdf6e8;border-radius:7px;padding:3px 8px;display:inline-block;margin-top:6px;font-weight:600} /* 样式：订单（.order-deliver），包含 字号、文字颜色、背景、圆角、内边距、显示方式、上外边距、字重 */
+/* 点菜单 */
+.ds-sheet{width:720px} /* 样式：点菜单预览（.ds-sheet），包含 宽度 */
+.ds-top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:2px solid #1f6f54} /* 样式：点菜单预览（.ds-top），包含 显示方式、主轴对齐、交叉轴对齐、下内边距、下边框 */
+.ds-sub{font-size:11px;letter-spacing:2px;color:#8b948d;font-weight:700} /* 样式：点菜单预览（.ds-sub），包含 字号、字间距、文字颜色、字重 */
+.ds-no{font-size:12px;color:#5d6a61;text-align:right;line-height:1.7} /* 样式：点菜单预览（.ds-no），包含 字号、文字颜色、文本对齐、行高 */
+.ds-title{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:34px;font-weight:900;letter-spacing:10px;text-align:center;margin:20px 0 6px;color:#175543} /* 样式：点菜单预览（.ds-title），包含 字体族、字号、字重、字间距、文本对齐、外边距、文字颜色 */
+.ds-shop{text-align:center;font-size:15px;font-weight:800;color:#20302a;letter-spacing:1px;margin-bottom:12px} /* 样式：点菜单预览（.ds-shop），包含 文本对齐、字号、字重、文字颜色、字间距、下外边距 */
+.delivery-wrap{background:#ece8dc;border-radius:12px;padding:14px;max-height:64vh;overflow:auto} /* 样式：配送（.delivery-wrap），包含 背景、圆角、内边距、最大高度、溢出处理 */
+.sheet-box{margin-bottom:16px} /* 样式：点菜单（.sheet-box），包含 下外边距 */
+.sheet-box:last-child{margin-bottom:0} /* 样式：点菜单:last-child（.sheet-box:last-child），包含 下外边距 */
+.ds-shop-bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:0 2px 10px} /* 样式：点菜单预览（.ds-shop-bar），包含 显示方式、元素间距、交叉轴对齐、允许换行、内边距 */
+.move-btn{min-width:34px;padding:5px 9px;font-size:14px;font-weight:800;line-height:1;color:#5d6a61} /* 样式：move-btn（.move-btn），包含 最小宽度、内边距、字号、字重、行高、文字颜色 */
+.move-btn[disabled]{opacity:.28;cursor:not-allowed} /* 样式：move-btn[disabled]（.move-btn[disabled]），包含 透明度、鼠标指针 */
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 14px;background:#faf7ef;border:1px solid #ece4d4;border-radius:13px} /* 样式：设置项（.setting-row），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、允许换行、内边距、背景、边框、圆角 */
+.setting-label{font-size:14px;font-weight:700;color:#20302a;display:flex;flex-direction:column;gap:5px} /* 样式：setting-label（.setting-label），包含 字号、字重、文字颜色、显示方式、主轴方向、元素间距 */
+.ds-sum{display:flex;gap:24px;justify-content:center;font-size:13px;color:#5d6a61;padding-bottom:16px} /* 样式：点菜单预览（.ds-sum），包含 显示方式、元素间距、主轴对齐、字号、文字颜色、下内边距 */
+.ds-sum strong{color:#175543} /* 样式：点菜单预览 strong（.ds-sum strong），包含 文字颜色 */
+.ds-day{margin-top:16px;font-size:15px;font-weight:800;color:#20302a;padding:7px 0 6px;border-bottom:1px dashed #cfd8d1} /* 样式：点菜单预览（.ds-day），包含 上外边距、字号、字重、文字颜色、内边距、下边框 */
+.ds-group{margin-top:12px} /* 样式：点菜单预览（.ds-group），包含 上外边距 */
+.ds-group-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:800;color:#1f6f54;background:#f2f7f3;border-radius:8px;padding:6px 10px} /* 样式：点菜单预览（.ds-group-head），包含 显示方式、主轴对齐、交叉轴对齐、字号、字重、文字颜色、背景、圆角、内边距 */
+.ds-group-head span{font-weight:600;color:#5d6a61;font-size:12px} /* 样式：点菜单预览 span（.ds-group-head span），包含 字重、文字颜色、字号 */
+.ds-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px} /* 样式：点菜单预览（.ds-table），包含 宽度、表格边框合并、上外边距、字号 */
+.ds-table th{text-align:left;color:#8b948d;font-weight:600;font-size:11.5px;padding:5px 8px;border-bottom:1px solid #e8e1d2} /* 样式：点菜单预览 th（.ds-table th），包含 文本对齐、文字颜色、字重、字号、内边距、下边框 */
+.ds-table td{padding:7px 8px;border-bottom:1px solid #f0ebdf;vertical-align:top;line-height:1.55} /* 样式：点菜单预览 td（.ds-table td），包含 内边距、下边框、垂直对齐、行高 */
+.ds-table td.num{text-align:center;color:#8b948d;width:34px} /* 样式：点菜单预览 td数字（.ds-table td.num），包含 文本对齐、文字颜色、宽度 */
+.ds-table tr.ds-cat td{background:#f3efe2;color:#2f5a47;font-weight:800;font-size:12px;padding:5px 8px;letter-spacing:.3px;border-bottom:1px solid #e4dcc9} /* 样式：点菜单预览 tr点菜单预览 td（.ds-table tr.ds-cat td），包含 背景、文字颜色、字重、字号、内边距、字间距、下边框 */
+.ds-table td.cust{font-weight:700;white-space:nowrap;width:88px} /* 样式：点菜单预览 td顾客（.ds-table td.cust），包含 字重、空白处理、宽度 */
+.ds-table td.items{color:#3a4842;width:42%} /* 样式：点菜单预览 td条目（.ds-table td.items），包含 文字颜色、宽度 */
+.ds-table td.flav{color:#8a5a0d;white-space:normal;word-break:break-word;width:auto;padding-left:4px} /* 样式：点菜单预览 tdflav（.ds-table td.flav），包含 文字颜色、空白处理、换行规则、宽度、左内边距 */
+.ds-table td.st{white-space:nowrap;width:64px;text-align:right;font-weight:700;color:#8b948d} /* 样式：点菜单预览 tdst（.ds-table td.st），包含 空白处理、宽度、文本对齐、字重、文字颜色 */
+.ds-table td.st.paid{color:#1f6f54} /* 样式：点菜单预览 tdst已收款（.ds-table td.st.paid），包含 文字颜色 */
+.ds-table td.shopcol{color:#5d6a61;font-size:11.5px;white-space:normal;word-break:break-word;width:92px;padding-left:4px} /* 样式：点菜单预览 tdshopcol（.ds-table td.shopcol），包含 文字颜色、字号、空白处理、换行规则、宽度、左内边距 */
+.ds-foot{display:flex;justify-content:space-between;margin-top:22px;padding-top:12px;border-top:1px dashed #e4dccb;font-size:11.5px;color:#9aa49c} /* 样式：点菜单预览（.ds-foot），包含 显示方式、主轴对齐、上外边距、上内边距、上边框、字号、文字颜色 */
+.dish-card{border:1.5px solid #e8e1d2;background:#fff;border-radius:15px;padding:13px 13px 11px;display:flex;flex-direction:column;gap:4px;transition:.15s} /* 样式：菜品（.dish-card），包含 边框、背景、圆角、内边距、显示方式、主轴方向、元素间距、过渡动画 */
+.dish-card.selected{border-color:#1f6f54;background:#f3f9f6;box-shadow:0 2px 10px rgba(31,111,84,.08)} /* 样式：菜品下拉框（.dish-card.selected），包含 边框颜色、背景、阴影 */
+.dish-name{font-weight:600;font-size:14.5px;line-height:1.35;word-break:break-word} /* 样式：菜品（.dish-name），包含 字重、字号、行高、换行规则 */
+.dish-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:17px} /* 样式：菜品（.dish-tags），包含 显示方式、允许换行、元素间距、交叉轴对齐、最小高度 */
+.dish-cat{font-size:11px;color:#8b948d} /* 样式：菜品（.dish-cat），包含 字号、文字颜色 */
+.dish-id{display:inline-block;font-size:10.5px;line-height:1;padding:3px 5px;border-radius:5px;background:#f1ede2;color:#8b7b55;font-weight:700;letter-spacing:.3px;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap} /* 样式：菜品（.dish-id），包含 显示方式、字号、行高、内边距、圆角、背景、文字颜色、字重、字间距、字体族、空白处理 */
+.flavor-pill{display:inline-block;font-size:11px;line-height:1;padding:3px 7px;border-radius:999px;background:#eef1e9;color:#5f6e66;font-weight:600;white-space:nowrap} /* 样式：口味（.flavor-pill），包含 显示方式、字号、行高、内边距、圆角、背景、文字颜色、字重、空白处理 */
+.flavor-pill.spicy{background:#fbe7e2;color:#b94336} /* 样式：口味spicy（.flavor-pill.spicy），包含 背景、文字颜色 */
+.flavor-pill.mild{background:#e6f1eb;color:#1f6f54} /* 样式：口味mild（.flavor-pill.mild），包含 背景、文字颜色 */
+.dish-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px} /* 样式：菜品（.dish-bottom），包含 显示方式、交叉轴对齐、主轴对齐、上外边距、元素间距 */
+.dish-price{color:#b46f14;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums} /* 样式：菜品（.dish-price），包含 文字颜色、字重、字号、font-variant-numeric */
+.add-btn{border:none;background:#e6f1eb;color:#1f6f54;font-weight:700;font-size:12.5px;padding:6px 10px;border-radius:9px} /* 样式：add-btn（.add-btn），包含 边框、背景、文字颜色、字重、字号、内边距、圆角 */
+.add-btn:hover{background:#d5e9df} /* 样式：add-btn:hover（.add-btn:hover），包含 背景 */
+.stepper{display:inline-flex;align-items:center;gap:8px} /* 样式：stepper（.stepper），包含 显示方式、交叉轴对齐、元素间距 */
+.step-btn{width:26px;height:26px;border-radius:8px;border:1px solid #cfd8d1;background:#fff;color:#1f6f54;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0} /* 样式：step-btn（.step-btn），包含 宽度、高度、圆角、边框、背景、文字颜色、字号、字重、显示方式、交叉轴对齐、主轴对齐、行高、内边距 */
+.step-btn.plus{background:#1f6f54;border-color:#1f6f54;color:#fff} /* 样式：step-btnplus（.step-btn.plus），包含 背景、边框颜色、文字颜色 */
+.step-qty{min-width:16px;text-align:center;font-weight:700;font-size:14px} /* 样式：step-qty（.step-qty），包含 最小宽度、文本对齐、字重、字号 */
+.remark-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px} /* 样式：口味（.remark-chips），包含 显示方式、允许换行、元素间距、下外边距 */
+.remark-chip{padding:6px 12px;border-radius:999px;border:1px solid #e3dccb;background:#fff;font-size:13px;color:#4b5a51} /* 样式：口味（.remark-chip），包含 内边距、圆角、边框、背景、字号、文字颜色 */
+.remark-chip:hover{border-color:#dcae5e} /* 样式：口味:hover（.remark-chip:hover），包含 边框颜色 */
+.remark-chip.active{background:#fdf1dc;border-color:#dcae5e;color:#8a5a0d;font-weight:600} /* 样式：口味选中态（.remark-chip.active），包含 背景、边框颜色、文字颜色、字重 */
+textarea.note-input{width:100%;min-height:74px;border:1px solid #e3dccb;border-radius:12px;padding:10px 12px;font-size:14px;resize:vertical;outline:none;background:#fff;color:#20302a;line-height:1.6} /* 样式：textarea备注（textarea.note-input），包含 宽度、最小高度、边框、圆角、内边距、字号、是否可缩放、轮廓、背景、文字颜色、行高 */
+textarea.note-input:focus{border-color:#1f6f54;box-shadow:0 0 0 3px rgba(31,111,84,.1)} /* 样式：textarea备注:focus（textarea.note-input:focus），包含 边框颜色、阴影 */
+.summary{display:flex;flex-direction:column;gap:14px} /* 样式：汇总区（.summary），包含 显示方式、主轴方向、元素间距 */
+.summary-cust{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px dashed #e4dccb} /* 样式：汇总区（.summary-cust），包含 显示方式、交叉轴对齐、元素间距、下内边距、下边框 */
+.summary-items{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto} /* 样式：汇总区（.summary-items），包含 显示方式、主轴方向、元素间距、最大高度、溢出处理 */
+.summary-item{display:flex;justify-content:space-between;gap:10px;font-size:13.5px} /* 样式：汇总区（.summary-item），包含 显示方式、主轴对齐、元素间距、字号 */
+.summary-item .qty{color:#8b948d;font-size:12px;margin-left:4px} /* 样式：汇总区 qty（.summary-item .qty），包含 文字颜色、字号、左外边距 */
+.summary-item .amt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums} /* 样式：汇总区 amt（.summary-item .amt），包含 字重、空白处理、font-variant-numeric */
+/* 本单汇总：每份菜单独一行，口味跟着这一份菜走 */
+.cart-line{display:flex;flex-direction:column;gap:5px;padding:7px 0;border-bottom:1px dashed #efe9dc} /* 样式：购物车（.cart-line），包含 显示方式、主轴方向、元素间距、内边距、下边框 */
+.cart-line:last-child{border-bottom:none} /* 样式：购物车:last-child（.cart-line:last-child），包含 下边框 */
+.cart-line-top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px} /* 样式：购物车（.cart-line-top），包含 显示方式、主轴对齐、元素间距、字号 */
+.cart-line-top .qty{color:#8b948d;font-size:12px;margin-left:4px} /* 样式：购物车 qty（.cart-line-top .qty），包含 文字颜色、字号、左外边距 */
+.cart-line-top .amt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums} /* 样式：购物车 amt（.cart-line-top .amt），包含 字重、空白处理、font-variant-numeric */
+.flavor-btn{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 9px;border-radius:999px;border:1px dashed #d8c9a6;background:#fffdf6;font-size:12px;color:#9a7a3d;line-height:1.5;text-align:left;word-break:break-word} /* 样式：口味（.flavor-btn），包含 显示方式、交叉轴对齐、元素间距、最大宽度、内边距、圆角、边框、背景、字号、文字颜色、行高、文本对齐、换行规则 */
+.flavor-btn.on{border-style:solid;background:#fdf3e1;border-color:#e3c88f;color:#8a5a0d;font-weight:600} /* 样式：口味on（.flavor-btn.on），包含 边框样式、背景、边框颜色、文字颜色、字重 */
+.flavor-btn:hover{border-color:#dcae5e} /* 样式：口味:hover（.flavor-btn:hover），包含 边框颜色 */
+/* 卡片内直接选口味（点「加入」后自动展开在按钮下方） */
+.card-flavors{margin-top:8px;padding-top:8px;border-top:1px dashed #dfe8e2;display:flex;flex-direction:column;gap:6px;text-align:left} /* 样式：卡片（.card-flavors），包含 上外边距、上内边距、上边框、显示方式、主轴方向、元素间距、文本对齐 */
+.cf-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:#7c867e} /* 样式：cf-head（.cf-head），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、字号、文字颜色 */
+.cf-head button{border:none;background:#f2efe8;color:#8a7a5b;border-radius:6px;font-size:10.5px;padding:1px 6px;line-height:1.5} /* 样式：cf-head button（.cf-head button），包含 边框、背景、文字颜色、圆角、字号、内边距、行高 */
+.cf-current{font-size:11px;color:#9a7a3d;line-height:1.4;word-break:break-word} /* 样式：cf-current（.cf-current），包含 字号、文字颜色、行高、换行规则 */
+.cf-current.on{color:#1f6f54;font-weight:600} /* 样式：cf-currenton（.cf-current.on），包含 文字颜色、字重 */
+.cf-chips{display:flex;flex-wrap:wrap;gap:4px} /* 样式：cf-chips（.cf-chips），包含 显示方式、允许换行、元素间距 */
+.cf-chip{padding:4px 7px;border-radius:999px;border:1px solid #e3dccb;background:#fff;font-size:11px;line-height:1.35;color:#4b5a51} /* 样式：cf-chip（.cf-chip），包含 内边距、圆角、边框、背景、字号、行高、文字颜色 */
+.cf-chip.on{background:#1f6f54;border-color:#1f6f54;color:#fff;font-weight:600} /* 样式：cf-chipon（.cf-chip.on），包含 背景、边框颜色、文字颜色、字重 */
+.cf-more{align-self:flex-start;border:1px dashed #c9d8ce;background:#fff;color:#1f6f54;border-radius:8px;font-size:11px;padding:3px 8px} /* 样式：cf-more（.cf-more），包含 align-self、边框、背景、文字颜色、圆角、字号、内边距 */
+/* 菜品星标（常用） */
+.dish-card{position:relative} /* 样式：菜品（.dish-card），包含 定位方式 */
+.dish-card .dish-name{padding-right:20px} /* 样式：菜品 菜品（.dish-card .dish-name），包含 右内边距 */
+.dish-star{position:absolute;top:5px;right:5px;width:26px;height:26px;border:none;background:transparent;border-radius:8px;font-size:16px;line-height:1;color:#cfc7b4;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:.15s} /* 样式：菜品（.dish-star），包含 定位方式、顶部距离、右侧距离、宽度、高度、边框、背景、圆角、字号、行高、文字颜色、显示方式、交叉轴对齐、主轴对齐、内边距、过渡动画 */
+.dish-star:hover{background:#f6efdf;color:#d99a1f} /* 样式：菜品:hover（.dish-star:hover），包含 背景、文字颜色 */
+.dish-star.on{color:#e0a32e} /* 样式：菜品on（.dish-star.on），包含 文字颜色 */
+.star-on{color:#e0a32e!important} /* 样式：star-on（.star-on），包含 文字颜色 */
+.summary-total{display:flex;align-items:baseline;justify-content:space-between;padding-top:12px;border-top:1px dashed #e4dccb} /* 样式：汇总区（.summary-total），包含 显示方式、交叉轴对齐、主轴对齐、上内边距、上边框 */
+.summary-total .label{font-size:13.5px;color:#6c7870} /* 样式：汇总区 字段标签（.summary-total .label），包含 字号、文字颜色 */
+.summary-total .value{font-size:28px;font-weight:800;color:#1f6f54;letter-spacing:-.5px;font-variant-numeric:tabular-nums} /* 样式：汇总区 value（.summary-total .value），包含 字号、字重、文字颜色、字间距、font-variant-numeric */
+.summary-actions{display:flex;flex-direction:column;gap:8px} /* 样式：汇总区（.summary-actions），包含 显示方式、主轴方向、元素间距 */
+
+/* ===== 订单 ===== */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px} /* 样式：toolbar（.toolbar），包含 显示方式、交叉轴对齐、元素间距、允许换行、下外边距 */
+.seg{display:inline-flex;background:#ece7da;border-radius:11px;padding:3px} /* 样式：seg（.seg），包含 显示方式、背景、圆角、内边距 */
+.seg button{border:none;background:transparent;padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;color:#65736a} /* 样式：seg button（.seg button），包含 边框、背景、内边距、圆角、字号、字重、文字颜色 */
+.seg button.active{background:#fff;color:#1f6f54;box-shadow:0 1px 3px rgba(0,0,0,.08)} /* 样式：seg button选中态（.seg button.active），包含 背景、文字颜色、阴影 */
+.order-card{background:#fffdf8;border:1px solid #e8e1d2;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;box-shadow:0 1px 2px rgba(32,48,42,.03)} /* 样式：订单（.order-card），包含 背景、边框、圆角、内边距、显示方式、主轴方向、元素间距、下外边距、阴影 */
+.order-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap} /* 样式：订单（.order-head），包含 显示方式、交叉轴对齐、元素间距、允许换行 */
+.order-no{font-weight:700;font-size:14px;color:#33443b;font-variant-numeric:tabular-nums} /* 样式：订单（.order-no），包含 字重、字号、文字颜色、font-variant-numeric */
+.badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px} /* 样式：角标（.badge），包含 字号、字重、内边距、圆角 */
+.badge.pending{background:#fdf1dc;color:#9a6410} /* 样式：角标待收款（.badge.pending），包含 背景、文字颜色 */
+.badge.paid{background:#e6f1eb;color:#1f6f54} /* 样式：角标已收款（.badge.paid），包含 背景、文字颜色 */
+.order-time{font-size:12.5px;color:#8b948d;margin-left:auto} /* 样式：订单（.order-time），包含 字号、文字颜色、左外边距 */
+.order-body{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between} /* 样式：订单（.order-body），包含 显示方式、元素间距、允许换行、交叉轴对齐、主轴对齐 */
+.order-cust{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:8px} /* 样式：订单（.order-cust），包含 字重、字号、显示方式、交叉轴对齐、元素间距 */
+.order-items{font-size:13px;color:#5d6a61;line-height:1.6;word-break:break-word} /* 样式：订单（.order-items），包含 字号、文字颜色、行高、换行规则 */
+.order-remark{font-size:12.5px;color:#8a5a0d;background:#fdf6e8;border-radius:8px;padding:5px 9px;display:inline-block;margin-top:5px;line-height:1.5} /* 样式：订单（.order-remark），包含 字号、文字颜色、背景、圆角、内边距、显示方式、上外边距、行高 */
+.order-metrics{display:flex;gap:18px;flex-wrap:wrap} /* 样式：订单（.order-metrics），包含 显示方式、元素间距、允许换行 */
+.metric{display:flex;flex-direction:column;gap:2px;min-width:64px} /* 样式：metric（.metric），包含 显示方式、主轴方向、元素间距、最小宽度 */
+.metric span{font-size:11.5px;color:#8b948d} /* 样式：metric span（.metric span），包含 字号、文字颜色 */
+.metric strong{font-size:15px;font-variant-numeric:tabular-nums} /* 样式：metric strong（.metric strong），包含 字号、font-variant-numeric */
+.metric.tip strong{color:#b46f14} /* 样式：metric提示 strong（.metric.tip strong），包含 文字颜色 */
+.metric.disc strong{color:#b94336} /* 样式：metricdisc strong（.metric.disc strong），包含 文字颜色 */
+.order-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px dashed #e8e1d2} /* 样式：订单（.order-actions），包含 显示方式、元素间距、允许换行、上内边距、上边框 */
+
+/* 合并账单卡：同一位顾客 + 同一配送日的多笔订单合成一张 */
+.bill-card .order-head{gap:10px} /* 样式：bill-card 订单（.bill-card .order-head），包含 元素间距 */
+.bill-count{font-size:11.5px;font-weight:600;color:#1f6f54;background:#e6f1eb;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap} /* 样式：bill-count（.bill-count），包含 字号、字重、文字颜色、背景、圆角、内边距、左外边距、空白处理 */
+.bill-sub{font-size:12px;color:#8a5a0d;margin-top:2px} /* 样式：bill-sub（.bill-sub），包含 字号、文字颜色、上外边距 */
+.bill-orders{display:flex;flex-direction:column;gap:8px} /* 样式：bill-orders（.bill-orders），包含 显示方式、主轴方向、元素间距 */
+.bill-order{border:1px solid #efe9dc;border-radius:12px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:6px} /* 样式：bill-order（.bill-order），包含 边框、圆角、内边距、背景、显示方式、主轴方向、元素间距 */
+.bill-order-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap} /* 样式：bill-order-top（.bill-order-top），包含 显示方式、交叉轴对齐、元素间距、允许换行 */
+.bill-order-top .order-time{margin-left:auto;font-size:12px} /* 样式：bill-order-top 订单（.bill-order-top .order-time），包含 左外边距、字号 */
+.bill-order-row{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap} /* 样式：bill-order-row（.bill-order-row），包含 显示方式、交叉轴对齐、元素间距、允许换行 */
+.bill-order-items{flex:1;min-width:120px;font-size:13px;color:#3a4842;line-height:1.6;word-break:break-word} /* 样式：bill-order-items（.bill-order-items），包含 弹性伸缩、最小宽度、字号、文字颜色、行高、换行规则 */
+.bill-order-amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap} /* 样式：bill-order-amt（.bill-order-amt），包含 字重、font-variant-numeric、空白处理 */
+.bill-order-amt span{font-weight:500;font-size:12px;color:#8b948d;margin-left:4px} /* 样式：bill-order-amt span（.bill-order-amt span），包含 字重、字号、文字颜色、左外边距 */
+.bill-order-tools{display:flex;gap:6px;flex-wrap:wrap} /* 样式：bill-order-tools（.bill-order-tools），包含 显示方式、元素间距、允许换行 */
+.bill-sum{display:flex;gap:18px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #e8e1d2} /* 样式：bill-sum（.bill-sum），包含 显示方式、元素间距、允许换行、上内边距、上边框 */
+.bill-actions-note{font-size:12px;color:#8b948d;width:100%} /* 样式：bill-actions-note（.bill-actions-note），包含 字号、文字颜色、宽度 */
+/* 订单页横向紧凑卡片：左边姓名+横向明细，右边确认整单收款/删除，右上角详情箭头 */
+.bill-row-card{flex-direction:column;align-items:stretch;gap:10px;position:relative;padding:14px 18px} /* 样式：bill-row-card（.bill-row-card），包含 主轴方向、交叉轴对齐、元素间距、定位方式、内边距 */
+.bill-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px} /* 样式：bill-main（.bill-main），包含 弹性伸缩、最小宽度、显示方式、主轴方向、元素间距 */
+.bill-topline{display:flex;align-items:center;gap:9px;flex-wrap:wrap} /* 样式：bill-topline（.bill-topline），包含 显示方式、交叉轴对齐、元素间距、允许换行 */
+.bill-inline-info{display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap} /* 样式：bill-inline-info（.bill-inline-info），包含 显示方式、交叉轴对齐、元素间距、最小宽度、空白处理 */
+.bi-deliver{font-size:12px;color:#7c867e;flex-shrink:0} /* 样式：bi-deliver（.bi-deliver），包含 字号、文字颜色、收缩比例 */
+.bi-items{font-size:13px;color:#3a4842;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} /* 样式：bi-items（.bi-items），包含 字号、文字颜色、溢出处理、text-overflow、空白处理、最小宽度 */
+.bill-inline-nums{display:flex;align-items:center;gap:16px;flex-wrap:wrap;width:100%;font-size:12.5px;color:#7c867e} /* 样式：bill-inline-nums（.bill-inline-nums），包含 显示方式、交叉轴对齐、元素间距、允许换行、宽度、字号、文字颜色 */
+.bill-inline-nums b{color:#2d3b35;font-weight:700;margin-left:2px} /* 样式：bill-inline-nums b（.bill-inline-nums b），包含 文字颜色、字重、左外边距 */
+.bill-inline-nums .warn,.bill-inline-nums .warn b{color:#9a6410} /* 样式：bill-inline-nums 警告,bill-inline-nums 警告 b（.bill-inline-nums .warn,.bill-inline-nums .warn b），包含 文字颜色 */
+.bill-inline-nums .ok,.bill-inline-nums .ok b{color:#1f6f54} /* 样式：bill-inline-nums 成功,bill-inline-nums 成功 b（.bill-inline-nums .ok,.bill-inline-nums .ok b），包含 文字颜色 */
+.detail-arrow{position:absolute;top:11px;right:14px;border:1px solid #ece5d6;background:#faf7f0;color:#6f7a72;border-radius:999px;padding:3px 10px;font-size:12px;display:inline-flex;align-items:center;gap:3px;line-height:1.5} /* 样式：detail-arrow（.detail-arrow），包含 定位方式、顶部距离、右侧距离、边框、背景、文字颜色、圆角、内边距、字号、显示方式、交叉轴对齐、元素间距、行高 */
+.detail-arrow:hover{background:#efe9dc;color:#1f6f54;border-color:#c9d8ce} /* 样式：detail-arrow:hover（.detail-arrow:hover），包含 背景、文字颜色、边框颜色 */
+.detail-arrow .arrow{font-size:15px;line-height:1} /* 样式：detail-arrow arrow（.detail-arrow .arrow），包含 字号、行高 */
+.bi-total{margin-left:auto;font-size:13px;color:#77837a;display:inline-flex;align-items:baseline;gap:4px} /* 样式：bi-total（.bi-total），包含 左外边距、字号、文字颜色、显示方式、交叉轴对齐、元素间距 */
+.bi-total b{font-size:17px;font-weight:800;color:#1f6f54;font-variant-numeric:tabular-nums} /* 样式：bi-total b（.bi-total b），包含 字号、字重、文字颜色、font-variant-numeric */
+.bill-side-btns{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px dashed #efe9dc} /* 样式：bill-side-btns（.bill-side-btns），包含 显示方式、主轴方向、交叉轴对齐、主轴对齐、元素间距、允许换行、上内边距、上边框 */
+.btn-side-pay{padding:7px 16px;min-width:112px} /* 样式：按钮（.btn-side-pay），包含 内边距、最小宽度 */
+.btn-side-del{min-width:72px} /* 样式：按钮（.btn-side-del），包含 最小宽度 */
+.btn-side-detail{min-width:84px} /* 样式：按钮（.btn-side-detail），包含 最小宽度 */
+.bill-detail-order{margin-bottom:12px} /* 样式：bill-detail-order（.bill-detail-order），包含 下外边距 */
+.bill-detail-items{display:flex;flex-direction:column;gap:6px;margin:8px 0} /* 样式：bill-detail-items（.bill-detail-items），包含 显示方式、主轴方向、元素间距、外边距 */
+.bdi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;background:#faf8f3;border-radius:10px} /* 样式：bdi-row（.bdi-row），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、内边距、背景、圆角 */
+.bdi-name{font-size:13.5px;color:#2d3b35;flex:1;min-width:0} /* 样式：bdi-name（.bdi-name），包含 字号、文字颜色、弹性伸缩、最小宽度 */
+.bdi-flavor{border:1px solid #e3dccb;background:#fff;color:#7a6a4d;border-radius:999px;padding:4px 10px;font-size:12px;max-width:55%;text-align:right} /* 样式：bdi-flavor（.bdi-flavor），包含 边框、背景、文字颜色、圆角、内边距、字号、最大宽度、文本对齐 */
+.bdi-flavor.on{border-color:#e3c88f;background:#fdf3e1;color:#8a5a0d;font-weight:600} /* 样式：bdi-flavoron（.bdi-flavor.on），包含 边框颜色、背景、文字颜色、字重 */
+@media (max-width: 760px){ /* 响应式断点：(max-width: 760px) */
+  .bill-row-card{flex-direction:column;align-items:stretch;gap:12px;padding:13px 14px} /* 样式：bill-row-card（.bill-row-card），包含 主轴方向、交叉轴对齐、元素间距、内边距 */
+  .bill-inline-info{flex-wrap:wrap;white-space:normal;gap:4px 10px} /* 样式：bill-inline-info（.bill-inline-info），包含 允许换行、空白处理、元素间距 */
+  .bi-items{white-space:normal} /* 样式：bi-items（.bi-items），包含 空白处理 */
+
+  .bdi-row{flex-wrap:wrap} /* 样式：bdi-row（.bdi-row），包含 允许换行 */
+  .bdi-flavor{max-width:100%} /* 样式：bdi-flavor（.bdi-flavor），包含 最大宽度 */
+} /* 结束当前样式规则 */
+
+/* ===== 订单列表（表格）视图 ===== */
+.orders-table-wrap{background:#fffdf8;border:1px solid #e8e1d2;border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch} /* 样式：订单（.orders-table-wrap），包含 背景、边框、圆角、横向溢出、-webkit-overflow-scrolling */
+.orders-table{width:100%;border-collapse:collapse;min-width:640px} /* 样式：订单（.orders-table），包含 宽度、表格边框合并、最小宽度 */
+.orders-table th{font-size:12px;color:#8b948d;font-weight:700;text-align:left;padding:10px 12px;border-bottom:1px solid #e8e1d2;white-space:nowrap;background:#faf6ec} /* 样式：订单 th（.orders-table th），包含 字号、文字颜色、字重、文本对齐、内边距、下边框、空白处理、背景 */
+.orders-table td{padding:10px 12px;border-bottom:1px solid #f0e9da;font-size:13px;color:#2d3b35;vertical-align:middle} /* 样式：订单 td（.orders-table td），包含 内边距、下边框、字号、文字颜色、垂直对齐 */
+.orders-table tr:last-child td{border-bottom:none} /* 样式：订单 tr:last-child td（.orders-table tr:last-child td），包含 下边框 */
+.orders-table tr.sel td{background:#eef8f2} /* 样式：订单 trsel td（.orders-table tr.sel td），包含 背景 */
+.orders-table .ot-cust{font-weight:700;white-space:nowrap} /* 样式：订单 ot-cust（.orders-table .ot-cust），包含 字重、空白处理 */
+.orders-table .ot-items{max-width:280px;color:#4a5a52;line-height:1.55;word-break:break-word} /* 样式：订单 ot-items（.orders-table .ot-items），包含 最大宽度、文字颜色、行高、换行规则 */
+.orders-table .ot-num{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums} /* 样式：订单 ot-num（.orders-table .ot-num），包含 字重、空白处理、font-variant-numeric */
+.orders-table .ot-ops{white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap} /* 样式：订单 ot-ops（.orders-table .ot-ops），包含 空白处理、显示方式、元素间距、允许换行 */
+.orders-table .ot-badges{display:flex;gap:4px;flex-wrap:wrap} /* 样式：订单 ot-badges（.orders-table .ot-badges），包含 显示方式、元素间距、允许换行 */
+.orders-table .ot-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px} /* 样式：订单 ot-tags（.orders-table .ot-tags），包含 显示方式、元素间距、允许换行、上外边距 */
+@media (max-width: 620px){ /* 响应式断点：(max-width: 620px) */
+  .orders-table{min-width:0} /* 样式：订单（.orders-table），包含 最小宽度 */
+  .orders-table th,.orders-table td{padding:7px 5px;font-size:11.5px} /* 样式：订单 th,订单 td（.orders-table th,.orders-table td），包含 内边距、字号 */
+  .orders-table .ot-items{max-width:118px} /* 样式：订单 ot-items（.orders-table .ot-items），包含 最大宽度 */
+  .orders-table .ot-ops{gap:4px} /* 样式：订单 ot-ops（.orders-table .ot-ops），包含 元素间距 */
+  .orders-table .ot-ops .btn{padding:5px 7px;font-size:11px} /* 样式：订单 ot-ops 按钮（.orders-table .ot-ops .btn），包含 内边距、字号 */
+  .orders-table .badge{font-size:10px;padding:4px 5px;white-space:nowrap} /* 样式：订单 角标（.orders-table .badge），包含 字号、内边距、空白处理 */
+  .orders-table .ot-badges{flex-direction:column;align-items:flex-start} /* 样式：订单 ot-badges（.orders-table .ot-badges），包含 主轴方向、交叉轴对齐 */
+} /* 结束当前样式规则 */
+/* ===== 周结算 ===== */
+.week-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fffdf8;border:1px solid #e8e1d2;border-radius:16px;padding:14px 16px;margin-bottom:16px} /* 样式：周结算（.week-bar），包含 显示方式、交叉轴对齐、元素间距、允许换行、背景、边框、圆角、内边距、下外边距 */
+.week-label{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px} /* 样式：周结算（.week-label），包含 字重、字号、显示方式、交叉轴对齐、元素间距 */
+.week-tag{font-size:11.5px;background:#e6f1eb;color:#1f6f54;padding:2px 8px;border-radius:999px;font-weight:700} /* 样式：周结算（.week-tag），包含 字号、背景、文字颜色、内边距、圆角、字重 */
+.week-range{font-size:13px;color:#6c7870;margin-top:2px} /* 样式：周结算（.week-range），包含 字号、文字颜色、上外边距 */
+.week-right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center} /* 样式：周结算（.week-right），包含 左外边距、显示方式、元素间距、允许换行、交叉轴对齐 */
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid #ddd5c4;background:#fff;font-size:17px;color:#33443b;display:inline-flex;align-items:center;justify-content:center;padding:0 0 2px} /* 样式：icon-btn（.icon-btn），包含 宽度、高度、圆角、边框、背景、字号、文字颜色、显示方式、交叉轴对齐、主轴对齐、内边距 */
+.icon-btn:hover{background:#f5f1e6} /* 样式：icon-btn:hover（.icon-btn:hover），包含 背景 */
+.custom-range{display:flex;gap:8px;align-items:center;flex-wrap:wrap} /* 样式：顾客（.custom-range），包含 显示方式、元素间距、交叉轴对齐、允许换行 */
+.custom-range input[type=date]{padding:8px 10px;border:1px solid #e3dccb;border-radius:10px;font-size:13.5px;background:#fff;color:#20302a} /* 样式：顾客 input[type=date]（.custom-range input[type=date]），包含 内边距、边框、圆角、字号、背景、文字颜色 */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px} /* 样式：stat-row（.stat-row），包含 显示方式、网格列、元素间距、下外边距 */
+.stat{position:relative;background:#fffdf8;border:1px solid #e8e1d2;border-radius:15px;padding:14px 16px} /* 样式：stat（.stat），包含 定位方式、背景、边框、圆角、内边距 */
+.stat-note{position:absolute;right:14px;bottom:12px;font-size:12px;font-weight:600;color:#9aa39d;line-height:1;white-space:nowrap} /* 样式：stat-note（.stat-note），包含 定位方式、右侧距离、底部距离、字号、字重、文字颜色、行高、空白处理 */
+.stat .k{font-size:12px;color:#8b948d;margin-bottom:5px;line-height:1.5} /* 样式：stat k（.stat .k），包含 字号、文字颜色、下外边距、行高 */
+.stat .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums} /* 样式：stat v（.stat .v），包含 字号、字重、font-variant-numeric */
+.stat.accent .v{color:#1f6f54} /* 样式：stataccent v（.stat.accent .v），包含 文字颜色 */
+.settle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px} /* 样式：结算（.settle-grid），包含 显示方式、网格列、元素间距 */
+.settle-card{background:#fffdf8;border:1px solid #e8e1d2;border-radius:17px;padding:16px 18px;display:flex;flex-direction:column;gap:12px} /* 样式：结算（.settle-card），包含 背景、边框、圆角、内边距、显示方式、主轴方向、元素间距 */
+.settle-head{display:flex;align-items:center;gap:10px} /* 样式：结算（.settle-head），包含 显示方式、交叉轴对齐、元素间距 */
+.settle-name{font-weight:700;font-size:16px} /* 样式：结算（.settle-name），包含 字重、字号 */
+.settle-count{font-size:12px;color:#8b948d;margin-top:1px} /* 样式：结算（.settle-count），包含 字号、文字颜色、上外边距 */
+.settle-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} /* 样式：结算（.settle-nums），包含 显示方式、网格列、元素间距 */
+.settle-num{background:#f7f3e9;border-radius:11px;padding:9px 10px} /* 样式：结算（.settle-num），包含 背景、圆角、内边距 */
+.settle-num span{display:block;font-size:11px;color:#8b948d;margin-bottom:3px} /* 样式：结算 span（.settle-num span），包含 显示方式、字号、文字颜色、下外边距 */
+.settle-num strong{font-size:15px;font-variant-numeric:tabular-nums} /* 样式：结算 strong（.settle-num strong），包含 字号、font-variant-numeric */
+.settle-num.hl{background:#e9f3ee} /* 样式：结算hl（.settle-num.hl），包含 背景 */
+.settle-num.hl strong{color:#1f6f54} /* 样式：结算hl strong（.settle-num.hl strong），包含 文字颜色 */
+.settle-num.tip strong{color:#b46f14} /* 样式：结算提示 strong（.settle-num.tip strong），包含 文字颜色 */
+.settle-pending{font-size:12px;color:#9a6410;background:#fdf6e8;padding:6px 10px;border-radius:9px;line-height:1.5} /* 样式：结算（.settle-pending），包含 字号、文字颜色、背景、内边距、圆角、行高 */
+.settle-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex-direction:column;align-items:stretch} /* 样式：结算（.settle-actions），包含 显示方式、元素间距、允许换行、交叉轴对齐、主轴方向 */
+.settle-action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap} /* 样式：结算（.settle-action-row），包含 显示方式、元素间距、交叉轴对齐、允许换行 */
+.settle-action-label{font-size:11.5px;color:#8b948d;min-width:28px} /* 样式：结算（.settle-action-label），包含 字号、文字颜色、最小宽度 */
+.settle-detail-btn{margin-left:auto;flex:0 0 auto;padding:5px 9px;font-size:12px} /* 样式：结算（.settle-detail-btn），包含 左外边距、弹性伸缩、内边距、字号 */
+.settle-detail-order{background:#fffdf8;border:1px solid #e8e1d2;border-radius:14px;padding:12px 14px;margin-bottom:10px} /* 样式：结算（.settle-detail-order），包含 背景、边框、圆角、内边距、下外边距 */
+.settle-detail-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px} /* 样式：结算（.settle-detail-top），包含 显示方式、交叉轴对齐、元素间距、允许换行、下外边距 */
+.settle-detail-items{font-size:13px;color:#4b5a51;line-height:1.65;margin-bottom:8px} /* 样式：结算（.settle-detail-items），包含 字号、文字颜色、行高、下外边距 */
+.settle-detail-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap} /* 样式：结算（.settle-detail-foot），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、允许换行 */
+.settle-detail-amt{font-weight:700;color:#2d3b35} /* 样式：结算（.settle-detail-amt），包含 字重、文字颜色 */
+
+/* ===== 管理页 ===== */
+.manage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap} /* 样式：manage-head（.manage-head），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、下外边距、允许换行 */
+.table-card{background:#fffdf8;border:1px solid #e8e1d2;border-radius:16px;overflow:hidden} /* 样式：标签页（.table-card），包含 背景、边框、圆角、溢出处理 */
+.row-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #efe9dc} /* 样式：行（.row-item），包含 显示方式、交叉轴对齐、元素间距、内边距、下边框 */
+.row-item:last-child{border-bottom:none} /* 样式：行:last-child（.row-item:last-child），包含 下边框 */
+.row-main{flex:1;min-width:0} /* 样式：行（.row-main），包含 弹性伸缩、最小宽度 */
+.row-title{font-weight:600;font-size:14.5px;word-break:break-word} /* 样式：行（.row-title），包含 字重、字号、换行规则 */
+.row-sub{font-size:12.5px;color:#8b948d;margin-top:2px;word-break:break-word;line-height:1.5} /* 样式：行（.row-sub），包含 字号、文字颜色、上外边距、换行规则、行高 */
+.row-price{font-weight:700;color:#b46f14;font-variant-numeric:tabular-nums;white-space:nowrap} /* 样式：行（.row-price），包含 字重、文字颜色、font-variant-numeric、空白处理 */
+.row-actions{display:flex;gap:6px;flex-shrink:0} /* 样式：行（.row-actions），包含 显示方式、元素间距、收缩比例 */
+.tag{display:inline-block;font-size:11px;background:#eef1e9;color:#6b7a64;padding:1px 7px;border-radius:999px;margin-left:6px;font-weight:500;vertical-align:1px} /* 样式：标签（.tag），包含 显示方式、字号、背景、文字颜色、内边距、圆角、左外边距、字重、垂直对齐 */
+
+/* ===== 批量管理 ===== */
+.bulk-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#f2f8f3;border:1px solid #cfe3d4;border-radius:14px;padding:10px 14px;margin-bottom:12px} /* 样式：批量操作（.bulk-bar），包含 显示方式、元素间距、允许换行、交叉轴对齐、背景、边框、圆角、内边距、下外边距 */
+.bulk-bar .bulk-count{font-size:13px;font-weight:600;color:#175543;margin-right:auto} /* 样式：批量操作 批量操作（.bulk-bar .bulk-count），包含 字号、字重、文字颜色、右外边距 */
+.bulk-check{width:20px;height:20px;flex:0 0 auto;accent-color:#1f6f54;margin:0} /* 样式：批量操作（.bulk-check），包含 宽度、高度、弹性伸缩、accent-color、外边距 */
+.row-item.bulk-on{padding-left:12px} /* 样式：行批量操作（.row-item.bulk-on），包含 左内边距 */
+.row-item.sel{background:#f3f9f4} /* 样式：行sel（.row-item.sel），包含 背景 */
+.order-card.sel{border-color:#1f6f54;box-shadow:0 0 0 2px rgba(31,111,84,.12)} /* 样式：订单sel（.order-card.sel），包含 边框颜色、阴影 */
+.order-check{display:flex;align-items:center;gap:6px} /* 样式：订单（.order-check），包含 显示方式、交叉轴对齐、元素间距 */
+
+/* ===== 分享 / 保存弹窗 ===== */
+.share-list{max-height:54vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-top:10px} /* 样式：share-list（.share-list），包含 最大高度、溢出处理、显示方式、主轴方向、元素间距、上外边距 */
+.share-item{display:flex;align-items:center;gap:10px;border:1px solid #efe9dc;border-radius:12px;padding:8px 10px;background:#fffdf8} /* 样式：share-item（.share-item），包含 显示方式、交叉轴对齐、元素间距、边框、圆角、内边距、背景 */
+.share-thumb{width:54px;max-height:76px;object-fit:contain;border-radius:6px;border:1px solid #e8e1d2;background:#fff;flex:0 0 auto} /* 样式：share-thumb（.share-thumb），包含 宽度、最大高度、图片填充、圆角、边框、背景、弹性伸缩 */
+.share-doc{width:54px;height:68px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#b94336;background:#fdf1ef;border-radius:6px;flex:0 0 auto} /* 样式：share-doc（.share-doc），包含 宽度、高度、显示方式、交叉轴对齐、主轴对齐、字号、字重、文字颜色、背景、圆角、弹性伸缩 */
+.share-meta{flex:1;min-width:0} /* 样式：share-meta（.share-meta），包含 弹性伸缩、最小宽度 */
+.share-name{font-size:13px;font-weight:600;word-break:break-all;line-height:1.35} /* 样式：share-name（.share-name），包含 字号、字重、换行规则、行高 */
+.share-sub{font-size:12px;color:#8b948d;margin-top:2px} /* 样式：share-sub（.share-sub），包含 字号、文字颜色、上外边距 */
+
+/* ===== 弹窗 ===== */
+.modal-mask{position:fixed;inset:0;background:rgba(24,32,28,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .15s} /* 样式：弹窗（.modal-mask），包含 定位方式、inset、背景、毛玻璃背景、毛玻璃背景（WebKit）、层叠层级、显示方式、交叉轴对齐、主轴对齐、内边距、动画 */
+.modal{background:#fffdf8;border-radius:20px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 24px 60px rgba(15,25,20,.25);animation:pop .18s} /* 样式：弹窗（.modal），包含 背景、圆角、宽度、最大高度、溢出处理、内边距、阴影、动画 */
+.modal.wide{width:min(860px,100%);padding:18px} /* 样式：弹窗wide（.modal.wide），包含 宽度、内边距 */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}} /* 定义动画：fadeIn{from{opacity:0}to{opacity:1}} */
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}} /* 定义动画：pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}} */
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap} /* 样式：弹窗（.modal-head），包含 显示方式、交叉轴对齐、主轴对齐、下外边距、元素间距、允许换行 */
+.modal-head h3{margin:0;font-size:17px} /* 样式：弹窗 h3（.modal-head h3），包含 外边距、字号 */
+.modal-head>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap} /* 样式：弹窗>div（.modal-head>div），包含 显示方式、元素间距、交叉轴对齐、允许换行 */
+.modal-close{width:30px;height:30px;border-radius:9px;border:none;background:#f0ece0;font-size:14px;color:#5d6a61;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0} /* 样式：弹窗（.modal-close），包含 宽度、高度、圆角、边框、背景、字号、文字颜色、显示方式、交叉轴对齐、主轴对齐、收缩比例 */
+.modal-close:hover{background:#e6e0cf} /* 样式：弹窗:hover（.modal-close:hover），包含 背景 */
+.pay-cust{font-size:13px;color:#5d6a61;margin-bottom:14px;line-height:1.6} /* 样式：pay-cust（.pay-cust），包含 字号、文字颜色、下外边距、行高 */
+.pay-due{background:#f7f3e9;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px} /* 样式：pay-due（.pay-due），包含 背景、圆角、内边距、显示方式、主轴对齐、交叉轴对齐、下外边距 */
+.pay-due span{font-size:13px;color:#6c7870} /* 样式：pay-due span（.pay-due span），包含 字号、文字颜色 */
+.pay-due strong{font-size:26px;color:#1f6f54;font-weight:800;font-variant-numeric:tabular-nums} /* 样式：pay-due strong（.pay-due strong），包含 字号、文字颜色、字重、font-variant-numeric */
+.field{margin-bottom:14px} /* 样式：field（.field），包含 下外边距 */
+.field label{display:block;font-size:12.5px;color:#6c7870;margin-bottom:6px;font-weight:600} /* 样式：field label（.field label），包含 显示方式、字号、文字颜色、下外边距、字重 */
+.field input,.field textarea{width:100%;padding:11px 13px;border:1.5px solid #e3dccb;border-radius:12px;font-size:15px;background:#fff;outline:none;color:#20302a} /* 样式：field input,field textarea（.field input,.field textarea），包含 宽度、内边距、边框、圆角、字号、背景、轮廓、文字颜色 */
+.field textarea{min-height:84px;resize:vertical;line-height:1.6} /* 样式：field textarea（.field textarea），包含 最小高度、是否可缩放、行高 */
+.field input:focus,.field textarea:focus{border-color:#1f6f54;box-shadow:0 0 0 3px rgba(31,111,84,.1)} /* 样式：field input:focus,field textarea:focus（.field input:focus,.field textarea:focus），包含 边框颜色、阴影 */
+.field input.big{font-size:22px;font-weight:700;padding:12px 14px;letter-spacing:.5px} /* 样式：field inputbig（.field input.big），包含 字号、字重、内边距、字间距 */
+.pay-diff{border-radius:12px;padding:11px 14px;font-size:14px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;background:#f4f1e8;color:#6c7870} /* 样式：pay-diff（.pay-diff），包含 圆角、内边距、字号、字重、下外边距、显示方式、主轴对齐、交叉轴对齐、背景、文字颜色 */
+.pay-diff.tip{background:#fdf3e1;color:#945e0d} /* 样式：pay-diff提示（.pay-diff.tip），包含 背景、文字颜色 */
+.pay-diff.even{background:#e9f3ee;color:#1f6f54} /* 样式：pay-diffeven（.pay-diff.even），包含 背景、文字颜色 */
+.pay-diff.disc{background:#fbeae6;color:#b94336} /* 样式：pay-diffdisc（.pay-diff.disc），包含 背景、文字颜色 */
+.pay-diff strong{font-size:18px;font-variant-numeric:tabular-nums} /* 样式：pay-diff strong（.pay-diff strong），包含 字号、font-variant-numeric */
+.pay-quick{display:flex;gap:8px;margin:-4px 0 12px;flex-wrap:wrap} /* 样式：pay-quick（.pay-quick），包含 显示方式、元素间距、外边距、允许换行 */
+.pay-chip{flex:1;min-width:104px;padding:10px 12px;border-radius:12px;border:1px solid #c9d8cf;background:#f4faf6;color:#1f6f54;font-weight:700;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums;touch-action:manipulation} /* 样式：pay-chip（.pay-chip），包含 弹性伸缩、最小宽度、内边距、圆角、边框、背景、文字颜色、字重、字号、鼠标指针、font-variant-numeric、触摸行为 */
+.pay-chip:active{background:#dcece3;transform:scale(.98)} /* 样式：pay-chip:active（.pay-chip:active），包含 背景、变换 */
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap} /* 样式：弹窗（.modal-actions），包含 显示方式、元素间距、主轴对齐、允许换行 */
+
+/* ===== 收款单（导出/预览统一，仅用 hex 色） ===== */
+.receipt-wrap{background:#ece8dc;border-radius:12px;padding:0;overflow:hidden} /* 样式：收款单（.receipt-wrap），包含 背景、圆角、内边距、溢出处理 */
+.receipt-scale{transform-origin:top left} /* 样式：收款单（.receipt-scale），包含 transform-origin */
+.receipt{width:720px;background:#ffffff;color:#24332c;padding:46px 50px 40px;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;box-sizing:border-box;border-top:10px solid #1f6f54} /* 样式：收款单（.receipt），包含 宽度、背景、文字颜色、内边距、字体族、盒模型计算方式、上边框 */
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px} /* 样式：rc-top（.rc-top），包含 显示方式、主轴对齐、交叉轴对齐、元素间距 */
+.rc-brand{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:22px;font-weight:900;color:#175543;letter-spacing:2px} /* 样式：rc-brand（.rc-brand），包含 字体族、字号、字重、文字颜色、字间距 */
+.rc-sub{font-size:11px;color:#8b948d;letter-spacing:2px;margin-top:4px} /* 样式：rc-sub（.rc-sub），包含 字号、文字颜色、字间距、上外边距 */
+.rc-meta{text-align:right;font-size:12px;color:#8b948d;line-height:1.7} /* 样式：rc-meta（.rc-meta），包含 文本对齐、字号、文字颜色、行高 */
+.rc-meta strong{color:#24332c;font-size:13.5px} /* 样式：rc-meta strong（.rc-meta strong），包含 文字颜色、字号 */
+.rc-title{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:34px;letter-spacing:10px;text-align:center;margin:24px 0 22px;font-weight:900;color:#1a2b23} /* 样式：rc-title（.rc-title），包含 字体族、字号、字间距、文本对齐、外边距、字重、文字颜色 */
+.rc-info{display:grid;grid-template-columns:1fr 1fr;gap:9px 26px;background:#f7f4ec;border-radius:14px;padding:16px 20px;margin-bottom:20px} /* 样式：rc-info（.rc-info），包含 显示方式、网格列、元素间距、背景、圆角、内边距、下外边距 */
+.rc-info-item{display:flex;gap:10px;font-size:13.5px;align-items:baseline} /* 样式：rc-info-item（.rc-info-item），包含 显示方式、元素间距、字号、交叉轴对齐 */
+.rc-info-item span{color:#8b948d;width:64px;flex-shrink:0} /* 样式：rc-info-item span（.rc-info-item span），包含 文字颜色、宽度、收缩比例 */
+.rc-info-item strong{color:#24332c} /* 样式：rc-info-item strong（.rc-info-item strong），包含 文字颜色 */
+.rc-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:18px} /* 样式：rc-table（.rc-table），包含 宽度、表格边框合并、字号、下外边距 */
+.rc-table th{text-align:left;padding:9px 8px;border-bottom:2px solid #24332c;color:#5d6a61;font-size:12.5px;font-weight:600} /* 样式：rc-table th（.rc-table th），包含 文本对齐、内边距、下边框、文字颜色、字号、字重 */
+.rc-table td{padding:10px 8px;border-bottom:1px solid #ece7da;color:#24332c} /* 样式：rc-table td（.rc-table td），包含 内边距、下边框、文字颜色 */
+.rc-table tr.rc-main td{border-bottom:none;padding-bottom:4px} /* 样式：rc-table trrc-main td（.rc-table tr.rc-main td），包含 下边框、下内边距 */
+.rc-detail td{background:#fbf9f3;border-bottom:1px solid #ece7da;padding:3px 8px 10px;color:#5d6a61;font-size:12.5px;line-height:1.65} /* 样式：rc-detail td（.rc-detail td），包含 背景、下边框、内边距、文字颜色、字号、行高 */
+.rc-detail-label{display:inline-block;color:#8b7d63;font-weight:700;margin-right:6px} /* 样式：rc-detail-label（.rc-detail-label），包含 显示方式、文字颜色、字重、右外边距 */
+.rc-detail-remark{display:inline-block;margin-left:12px;color:#8a5a0d;background:#fdf3e1;padding:1px 7px;border-radius:6px;font-size:11.5px} /* 样式：rc-detail-remark（.rc-detail-remark），包含 显示方式、左外边距、文字颜色、背景、内边距、圆角、字号 */
+.rc-table .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} /* 样式：rc-table r（.rc-table .r），包含 文本对齐、font-variant-numeric、空白处理 */
+.rc-table th.r{text-align:right} /* 样式：rc-table thr（.rc-table th.r），包含 文本对齐 */
+.rc-totals{margin-left:auto;width:300px;display:flex;flex-direction:column;gap:7px;margin-bottom:24px} /* 样式：rc-totals（.rc-totals），包含 左外边距、宽度、显示方式、主轴方向、元素间距、下外边距 */
+.rc-total-row{display:flex;justify-content:space-between;font-size:13.5px;color:#5d6a61} /* 样式：rc-total-row（.rc-total-row），包含 显示方式、主轴对齐、字号、文字颜色 */
+.rc-total-row strong{color:#24332c;font-variant-numeric:tabular-nums} /* 样式：rc-total-row strong（.rc-total-row strong），包含 文字颜色、font-variant-numeric */
+.rc-total-row.tip-strong strong{color:#b46f14} /* 样式：rc-total-row提示 strong（.rc-total-row.tip-strong strong），包含 文字颜色 */
+.rc-total-row.grand{border-top:2px solid #24332c;padding-top:10px;margin-top:3px;font-size:15px;color:#1a2b23;font-weight:700} /* 样式：rc-total-rowgrand（.rc-total-row.grand），包含 上边框、上内边距、上外边距、字号、文字颜色、字重 */
+.rc-total-row.grand strong{font-size:22px;color:#1f6f54;font-weight:800} /* 样式：rc-total-rowgrand strong（.rc-total-row.grand strong），包含 字号、文字颜色、字重 */
+.rc-sign{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-bottom:20px;padding-top:22px} /* 样式：rc-sign（.rc-sign），包含 显示方式、网格列、元素间距、下外边距、上内边距 */
+.rc-sign-item{border-top:1px solid #b8b1a0;padding-top:8px;font-size:12.5px;color:#8b948d;display:flex;justify-content:space-between} /* 样式：rc-sign-item（.rc-sign-item），包含 上边框、上内边距、字号、文字颜色、显示方式、主轴对齐 */
+.rc-foot{border-top:1px dashed #d9d2c2;padding-top:11px;font-size:11.5px;color:#9aa39c;display:flex;justify-content:space-between;gap:12px} /* 样式：rc-foot（.rc-foot），包含 上边框、上内边距、字号、文字颜色、显示方式、主轴对齐、元素间距 */
+.rc-thanks{margin:-8px 0 18px;padding:14px 16px;border-radius:12px;background:#fff7e6;border:1px solid #f3dcae;color:#8a5a12;text-align:center} /* 样式：rc-thanks（.rc-thanks），包含 外边距、内边距、圆角、背景、边框、文字颜色、文本对齐 */
+.rc-thanks b{display:block;font-size:20px;color:#9a5b08;line-height:1.6;text-align:center} /* 样式：rc-thanks b（.rc-thanks b），包含 显示方式、字号、文字颜色、行高、文本对齐 */
+.receipt.ds-sheet{padding:40px 44px 36px} /* 样式：收款单点菜单预览（.receipt.ds-sheet），包含 内边距 */
+.sheet-scale{transform-origin:top left} /* 样式：点菜单（.sheet-scale），包含 transform-origin */
+.ds-live-bar{border-bottom:1px solid #ece4d4;margin-bottom:10px} /* 样式：点菜单预览（.ds-live-bar），包含 下边框、下外边距 */
+.rc-live-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 12px} /* 样式：rc-live-bar（.rc-live-bar），包含 显示方式、允许换行、元素间距、交叉轴对齐、内边距 */
+/* 单据统一字号与固定列对齐（设置页可调） */
+.receipt.rc-fs-16 .rc-table{font-size:16px}.receipt.rc-fs-16 .rc-table th{font-size:14px}.receipt.rc-fs-16 .rc-detail td{font-size:14px} /* 样式：收款单rc-fs-16 rc-table（.receipt.rc-fs-16 .rc-table），包含 字号 */
+.receipt.rc-fs-18 .rc-table{font-size:18px}.receipt.rc-fs-18 .rc-table th{font-size:16px}.receipt.rc-fs-18 .rc-detail td{font-size:16px} /* 样式：收款单rc-fs-18 rc-table（.receipt.rc-fs-18 .rc-table），包含 字号 */
+.receipt.rc-fs-20 .rc-table{font-size:20px}.receipt.rc-fs-20 .rc-table th{font-size:17px}.receipt.rc-fs-20 .rc-detail td{font-size:17px} /* 样式：收款单rc-fs-20 rc-table（.receipt.rc-fs-20 .rc-table），包含 字号 */
+.rc-c-dish{padding-left:4px} /* 样式：rc-c-dish（.rc-c-dish），包含 左内边距 */
+.rc-c-qty{text-align:center} /* 样式：rc-c-qty（.rc-c-qty），包含 文本对齐 */
+.rc-c-time{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums} /* 样式：rc-c-time（.rc-c-time），包含 文本对齐、空白处理、font-variant-numeric */
+.rc-c-flav{text-align:left;padding-left:12px;color:#8a5a0d} /* 样式：rc-c-flav（.rc-c-flav），包含 文本对齐、左内边距、文字颜色 */
+th.rc-c-flav{padding-left:12px} /* 样式：thrc-c-flav（th.rc-c-flav），包含 左内边距 */
+.rc-c-amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} /* 样式：rc-c-amt（.rc-c-amt），包含 文本对齐、font-variant-numeric、空白处理 */
+.ds-sheet .ds-day{font-size:calc(var(--doc-fs,16px) + 3px)} /* 样式：点菜单预览 点菜单预览（.ds-sheet .ds-day），包含 字号 */
+.ds-sheet .ds-group-head{font-size:calc(var(--doc-fs,16px) + 1px);padding:8px 12px} /* 样式：点菜单预览 点菜单预览（.ds-sheet .ds-group-head），包含 字号、内边距 */
+.ds-sheet .ds-group-head span{font-size:calc(var(--doc-fs,16px) - 2px)} /* 样式：点菜单预览 点菜单预览 span（.ds-sheet .ds-group-head span），包含 字号 */
+.ds-sheet .ds-sum{font-size:calc(var(--doc-fs,16px) - 2px)} /* 样式：点菜单预览 点菜单预览（.ds-sheet .ds-sum），包含 字号 */
+.ds-table.ds-fixed{table-layout:fixed;font-size:var(--doc-fs,16px)} /* 样式：点菜单预览点菜单预览（.ds-table.ds-fixed），包含 表格布局、字号 */
+.ds-fixed th{font-size:calc(var(--doc-fs,16px) - 2px);padding:8px 8px;font-weight:700} /* 样式：点菜单预览 th（.ds-fixed th），包含 字号、内边距、字重 */
+.ds-fixed td{padding:10px 8px;line-height:1.5;word-break:break-word;overflow-wrap:anywhere} /* 样式：点菜单预览 td（.ds-fixed td），包含 内边距、行高、换行规则、overflow-wrap */
+.ds-fixed td.num,.ds-fixed th.num{text-align:center;padding-left:4px;padding-right:4px} /* 样式：点菜单预览 td数字,点菜单预览 th数字（.ds-fixed td.num,.ds-fixed th.num），包含 文本对齐、左内边距、右内边距 */
+.ds-fixed td.cust,.ds-fixed th.cust{padding-left:6px} /* 样式：点菜单预览 td顾客,点菜单预览 th顾客（.ds-fixed td.cust,.ds-fixed th.cust），包含 左内边距 */
+.ds-fixed td.shopcol,.ds-fixed th.shopcol{padding-left:6px} /* 样式：点菜单预览 tdshopcol,点菜单预览 thshopcol（.ds-fixed td.shopcol,.ds-fixed th.shopcol），包含 左内边距 */
+.ds-fixed td.items{font-weight:600} /* 样式：点菜单预览 td条目（.ds-fixed td.items），包含 字重 */
+.ds-fixed td.flav,.ds-fixed th.flav{width:205px;text-align:left;padding-left:12px;color:#8a5a0d;white-space:normal;word-break:break-word;border-left:1px dashed #f0ebdf} /* 样式：点菜单预览 tdflav,点菜单预览 thflav（.ds-fixed td.flav,.ds-fixed th.flav），包含 宽度、文本对齐、左内边距、文字颜色、空白处理、换行规则、左边框 */
+.ds-fixed th.flav{color:#8b948d;background:transparent} /* 样式：点菜单预览 thflav（.ds-fixed th.flav），包含 文字颜色、背景 */
+.ds-fixed td.st,.ds-fixed th.st{text-align:right;padding-left:4px;padding-right:4px} /* 样式：点菜单预览 tdst,点菜单预览 thst（.ds-fixed td.st,.ds-fixed th.st），包含 文本对齐、左内边距、右内边距 */
+.ds-fixed tr.ds-cat td{font-size:calc(var(--doc-fs,16px) - 1px);padding:7px 10px} /* 样式：点菜单预览 tr点菜单预览 td（.ds-fixed tr.ds-cat td），包含 字号、内边距 */
+.receipt.ds-mobile{padding:28px 18px 24px} /* 样式：收款单点菜单预览（.receipt.ds-mobile），包含 内边距 */
+.ds-mobile .ds-title{font-size:28px;letter-spacing:6px;margin:16px 0 6px} /* 样式：点菜单预览 点菜单预览（.ds-mobile .ds-title），包含 字号、字间距、外边距 */
+.ds-mobile .ds-shop{font-size:15px} /* 样式：点菜单预览 点菜单预览（.ds-mobile .ds-shop），包含 字号 */
+.ds-mobile .ds-sum{flex-wrap:wrap;gap:6px 16px;font-size:13px;justify-content:center;padding-bottom:12px} /* 样式：点菜单预览 点菜单预览（.ds-mobile .ds-sum），包含 允许换行、元素间距、字号、主轴对齐、下内边距 */
+.ds-mobile .ds-day{font-size:calc(var(--doc-fs,16px) + 1px);margin-top:12px} /* 样式：点菜单预览 点菜单预览（.ds-mobile .ds-day），包含 字号、上外边距 */
+.ds-mobile .ds-group-head{font-size:calc(var(--doc-fs,16px) - 1px);padding:7px 10px} /* 样式：点菜单预览 点菜单预览（.ds-mobile .ds-group-head），包含 字号、内边距 */
+.ds-mobile .ds-fixed th.items{padding-left:6px;padding-right:6px} /* 样式：点菜单预览 点菜单预览 th条目（.ds-mobile .ds-fixed th.items），包含 左内边距、右内边距 */
+.ds-mobile .ds-fixed td.items{padding-left:6px;padding-right:6px;font-weight:700} /* 样式：点菜单预览 点菜单预览 td条目（.ds-mobile .ds-fixed td.items），包含 左内边距、右内边距、字重 */
+.ds-mobile .ds-fixed th.flav,.ds-mobile .ds-fixed td.flav{padding-left:10px;padding-right:6px} /* 样式：点菜单预览 点菜单预览 thflav,点菜单预览 点菜单预览 tdflav（.ds-mobile .ds-fixed th.flav,.ds-mobile .ds-fixed td.flav），包含 左内边距、右内边距 */
+.ds-mobile .ds-fixed th.st{font-size:12.5px;padding-left:2px;padding-right:2px} /* 样式：点菜单预览 点菜单预览 thst（.ds-mobile .ds-fixed th.st），包含 字号、左内边距、右内边距 */
+.ds-mobile .ds-fixed td.st{font-size:13px;padding-left:2px;padding-right:2px} /* 样式：点菜单预览 点菜单预览 tdst（.ds-mobile .ds-fixed td.st），包含 字号、左内边距、右内边距 */
+.ds-mobile .m-sub{font-size:13px;color:#7a857e;font-weight:600;margin-top:3px;line-height:1.35} /* 样式：点菜单预览 m-sub（.ds-mobile .m-sub），包含 字号、文字颜色、字重、上外边距、行高 */
+.ds-mobile .ds-foot{flex-wrap:wrap;gap:4px} /* 样式：点菜单预览 点菜单预览（.ds-mobile .ds-foot），包含 允许换行、元素间距 */
+.ds-grand{margin-left:auto;width:fit-content;min-width:270px;background:#f2f9f5;border:2px solid #cfe8da;border-radius:16px;padding:14px 22px;margin-top:20px;margin-bottom:16px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box} /* 样式：点菜单预览（.ds-grand），包含 左外边距、宽度、最小宽度、背景、边框、圆角、内边距、上外边距、下外边距、显示方式、主轴方向、元素间距、盒模型计算方式 */
+.ds-grand-qty{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;color:#1f6f54;font-weight:800;font-size:calc(var(--doc-fs,16px) - 1px)} /* 样式：点菜单预览（.ds-grand-qty），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、文字颜色、字重、字号 */
+.ds-grand-qty strong{font-size:calc(var(--doc-fs,16px) + 14px);font-weight:900;color:#175543;line-height:1.1} /* 样式：点菜单预览 strong（.ds-grand-qty strong），包含 字号、字重、文字颜色、行高 */
+.ds-grand-qty em{font-style:normal;font-size:16px;font-weight:700} /* 样式：点菜单预览 em（.ds-grand-qty em），包含 字体风格、字号、字重 */
+.ds-grand-amt{display:flex;align-items:baseline;justify-content:space-between;gap:20px;color:#175543;font-weight:900;font-size:calc(var(--doc-fs,16px) + 2px);border-top:1.5px dashed #bfe0cd;padding-top:8px} /* 样式：点菜单预览（.ds-grand-amt），包含 显示方式、交叉轴对齐、主轴对齐、元素间距、文字颜色、字重、字号、上边框、上内边距 */
+.ds-grand-amt strong{font-size:calc(var(--doc-fs,16px) + 20px);font-weight:900;color:#1f6f54;letter-spacing:-.5px;line-height:1.15;font-variant-numeric:tabular-nums} /* 样式：点菜单预览 strong（.ds-grand-amt strong），包含 字号、字重、文字颜色、字间距、行高、font-variant-numeric */
+.ds-mobile .ds-grand{min-width:225px;padding:12px 16px} /* 样式：点菜单预览 点菜单预览（.ds-mobile .ds-grand），包含 最小宽度、内边距 */
+.receipt-stage{position:absolute;left:-10000px;top:0;width:720px;background:#ffffff;pointer-events:none} /* 样式：收款单离屏画布（.receipt-stage），包含 定位方式、左侧距离、顶部距离、宽度、背景、指针事件 */
+
+/* ===== 菜品单（导出用） ===== */
+.dishlist{width:720px;background:#ffffff;color:#24332c;padding:46px 50px 42px;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;box-sizing:border-box;border-top:10px solid #1f6f54} /* 样式：菜品（.dishlist），包含 宽度、背景、文字颜色、内边距、字体族、盒模型计算方式、上边框 */
+.dl-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:8px} /* 样式：dl-top（.dl-top），包含 显示方式、主轴对齐、交叉轴对齐、元素间距、下外边距 */
+.dl-brand{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:22px;font-weight:900;color:#175543;letter-spacing:2px} /* 样式：dl-brand（.dl-brand），包含 字体族、字号、字重、文字颜色、字间距 */
+.dl-top-title{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:20px;font-weight:900;color:#175543;letter-spacing:2px} /* 样式：dl-top-title（.dl-top-title），包含 字体族、字号、字重、文字颜色、字间距 */
+.dl-sub{font-size:11px;color:#8b948d;letter-spacing:2px;margin-top:4px} /* 样式：dl-sub（.dl-sub），包含 字号、文字颜色、字间距、上外边距 */
+.dl-date{font-size:12px;color:#8b948d;text-align:right;line-height:1.7} /* 样式：dl-date（.dl-date），包含 字号、文字颜色、文本对齐、行高 */
+.dl-title{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:32px;letter-spacing:8px;text-align:center;margin:20px 0 22px;font-weight:900;color:#1a2b23} /* 样式：dl-title（.dl-title），包含 字体族、字号、字间距、文本对齐、外边距、字重、文字颜色 */
+.dl-cat{margin-bottom:16px} /* 样式：dl-cat（.dl-cat），包含 下外边距 */
+.dl-cat-name{display:inline-block;font-size:14px;font-weight:700;color:#175543;background:#e9f3ee;padding:4px 12px;border-radius:999px;margin-bottom:8px} /* 样式：dl-cat-name（.dl-cat-name），包含 显示方式、字号、字重、文字颜色、背景、内边距、圆角、下外边距 */
+.dl-items{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px} /* 样式：dl-items（.dl-items），包含 显示方式、网格列、元素间距 */
+.dl-item{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;padding:6px 0;border-bottom:1px dashed #e4dccb;color:#24332c} /* 样式：dl-item（.dl-item），包含 显示方式、主轴对齐、交叉轴对齐、字号、内边距、下边框、文字颜色 */
+.dl-item .fl{font-size:11px;margin-left:6px} /* 样式：dl-item fl（.dl-item .fl），包含 字号、左外边距 */
+.dl-foot{border-top:1px dashed #d9d2c2;padding-top:11px;margin-top:8px;font-size:11.5px;color:#9aa39c;display:flex;justify-content:space-between;gap:12px} /* 样式：dl-foot（.dl-foot），包含 上边框、上内边距、上外边距、字号、文字颜色、显示方式、主轴对齐、元素间距 */
+
+/* ===== 数据保存弹窗 ===== */
+.data-status{background:#f7f3e9;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.6;margin-bottom:14px;color:#2a3a32} /* 样式：data-status（.data-status），包含 背景、圆角、内边距、字号、行高、下外边距、文字颜色 */
+.data-status strong{word-break:break-all} /* 样式：data-status strong（.data-status strong），包含 换行规则 */
+.data-status.ok{background:#e9f3ee} /* 样式：data-status成功（.data-status.ok），包含 背景 */
+.data-status.warn{background:#fdf3e1} /* 样式：data-status警告（.data-status.warn），包含 背景 */
+.data-actions{display:flex;flex-direction:column;gap:8px} /* 样式：data-actions（.data-actions），包含 显示方式、主轴方向、元素间距 */
+/* 云同步 · 快捷凭证密码登录 */
+.quick-cred{background:#f3f8f4;border:1px solid #d6e5da;border-radius:14px;padding:12px 12px 8px;margin-bottom:12px} /* 样式：quick-cred（.quick-cred），包含 背景、边框、圆角、内边距、下外边距 */
+.quick-cred-row{display:flex;gap:8px;flex-wrap:wrap} /* 样式：quick-cred-row（.quick-cred-row），包含 显示方式、元素间距、允许换行 */
+.quick-cred-row input{flex:1 1 180px;min-width:0;padding:10px 12px;border-radius:11px;border:1px solid #cfe0d5;background:#fff;font-size:15px;outline:none;color:#20302a;letter-spacing:.5px} /* 样式：quick-cred-row input（.quick-cred-row input），包含 弹性伸缩、最小宽度、内边距、圆角、边框、背景、字号、轮廓、文字颜色、字间距 */
+.quick-cred-row input:focus{border-color:#1f6f54;box-shadow:0 0 0 3px rgba(31,111,84,.1)} /* 样式：quick-cred-row input:focus（.quick-cred-row input:focus），包含 边框颜色、阴影 */
+.quick-cred-row .btn{flex:0 0 auto;white-space:nowrap} /* 样式：quick-cred-row 按钮（.quick-cred-row .btn），包含 弹性伸缩、空白处理 */
+.quick-cred-sep{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:#a3aa9f;font-size:12px} /* 样式：quick-cred-sep（.quick-cred-sep），包含 显示方式、交叉轴对齐、元素间距、外边距、文字颜色、字号 */
+.quick-cred-sep::before,.quick-cred-sep::after{content:"";flex:1;height:1px;background:#ece5d5} /* 样式：quick-cred-sep::before,quick-cred-sep::after（.quick-cred-sep::before,.quick-cred-sep::after），包含 生成内容、弹性伸缩、高度、背景 */
+.data-row{display:flex;gap:8px;flex-wrap:wrap} /* 样式：data-row（.data-row），包含 显示方式、元素间距、允许换行 */
+.data-row>.btn{flex:1 1 160px;min-width:0} /* 样式：data-row>按钮（.data-row>.btn），包含 弹性伸缩、最小宽度 */
+.data-row .btn{flex:1} /* 样式：data-row 按钮（.data-row .btn），包含 弹性伸缩 */
+
+/* ===== 轻提示 ===== */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#1f2f27;color:#fff;padding:11px 20px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:400;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;text-align:center;line-height:1.5} /* 样式：轻提示（.toast），包含 定位方式、左侧距离、底部距离、变换、背景、文字颜色、内边距、圆角、字号、透明度、指针事件、过渡动画、层叠层级、阴影、最大宽度、文本对齐、行高 */
+.toast.show{opacity:1;transform:translate(-50%,0)} /* 样式：轻提示显示（.toast.show），包含 透明度、变换 */
+
+/* ===== 响应式 ===== */
+@media (max-width: 960px){ /* 响应式断点：(max-width: 960px) */
+  .order-layout{grid-template-columns:1fr} /* 样式：订单（.order-layout），包含 网格列 */
+  .order-side{position:static} /* 样式：订单（.order-side），包含 定位方式 */
+  .stat-row{grid-template-columns:repeat(2,1fr)} /* 样式：stat-row（.stat-row），包含 网格列 */
+  .today{display:none} /* 样式：今天日期（.today），包含 显示方式 */
+  .topbar-inner{flex-wrap:wrap;gap:10px;padding:10px 14px} /* 样式：顶栏（.topbar-inner），包含 允许换行、元素间距、内边距 */
+  .nav{margin-left:0;order:3;width:100%;justify-content:space-between;gap:2px} /* 样式：模块导航（.nav），包含 左外边距、排列顺序、宽度、主轴对齐、元素间距 */
+  .nav a{flex:1;text-align:center;padding-left:6px;padding-right:6px} /* 样式：模块导航 a（.nav a），包含 弹性伸缩、文本对齐、左内边距、右内边距 */
+  .container{padding:18px 14px 90px} /* 样式：主内容容器（.container），包含 内边距 */
+  input,textarea,select{font-size:16px !important} /* 样式：input,textarea,select，包含 字号 */
+  .dish-cat-list{position:static} /* 样式：菜品（.dish-cat-list），包含 定位方式 */
+} /* 结束当前样式规则 */
+@media (max-width: 700px){ /* 响应式断点：(max-width: 700px) */
+  .deliver-row{gap:8px} /* 样式：配送（.deliver-row），包含 元素间距 */
+  .settings-picker{display:block} /* 样式：设置（.settings-picker），包含 显示方式 */
+  .settings-menu{display:block} /* 样式：设置（.settings-menu），包含 显示方式 */
+  .settings-side{display:none} /* 样式：设置（.settings-side），包含 显示方式 */
+  .settings-menu .dish-pane{width:100%} /* 样式：设置 菜品（.settings-menu .dish-pane），包含 宽度 */
+} /* 结束当前样式规则 */
+@media (max-width: 520px){ /* 响应式断点：(max-width: 520px) */
+  .dish-grid{grid-template-columns:repeat(2,1fr);gap:10px} /* 样式：菜品（.dish-grid），包含 网格列、元素间距 */
+  .dish-menu{grid-template-columns:80px minmax(0,1fr);gap:10px} /* 样式：菜品（.dish-menu），包含 网格列、元素间距 */
+  .dish-cat-list{padding:4px;gap:2px;border-radius:12px} /* 样式：菜品（.dish-cat-list），包含 内边距、元素间距、圆角 */
+  .dish-cat-btn{padding:8px 6px;font-size:11.5px;border-radius:8px;gap:2px} /* 样式：菜品（.dish-cat-btn），包含 内边距、字号、圆角、元素间距 */
+  .dish-cat-btn .cat-n{font-size:10px} /* 样式：菜品 cat-n（.dish-cat-btn .cat-n），包含 字号 */
+  .dish-cat-btn .cat-picked{min-width:16px;height:16px;font-size:10px;padding:0 4px} /* 样式：菜品 cat-picked（.dish-cat-btn .cat-picked），包含 最小宽度、高度、字号、内边距 */
+  .dish-pane-head h3{font-size:14px} /* 样式：菜品 h3（.dish-pane-head h3），包含 字号 */
+  .dish-pane .dish-grid{grid-template-columns:1fr;gap:8px} /* 样式：菜品 菜品（.dish-pane .dish-grid），包含 网格列、元素间距 */
+  .dish-pane .dish-card{padding:9px 8px 8px;border-radius:12px;gap:3px} /* 样式：菜品 菜品（.dish-pane .dish-card），包含 内边距、圆角、元素间距 */
+  .dish-pane .dish-name{font-size:12.5px} /* 样式：菜品 菜品（.dish-pane .dish-name），包含 字号 */
+  .dish-pane .dish-price{font-size:13px} /* 样式：菜品 菜品（.dish-pane .dish-price），包含 字号 */
+  .dish-pane .add-btn{padding:5px 7px;font-size:11.5px} /* 样式：菜品 add-btn（.dish-pane .add-btn），包含 内边距、字号 */
+  .dish-pane .step-btn{width:23px;height:23px;border-radius:7px;font-size:13px} /* 样式：菜品 step-btn（.dish-pane .step-btn），包含 宽度、高度、圆角、字号 */
+  .dish-pane .stepper{gap:5px} /* 样式：菜品 stepper（.dish-pane .stepper），包含 元素间距 */
+  .dish-pane .step-qty{font-size:13px;min-width:12px} /* 样式：菜品 step-qty（.dish-pane .step-qty），包含 字号、最小宽度 */
+  .row-item{flex-wrap:wrap} /* 样式：行（.row-item），包含 允许换行 */
+  .order-time{margin-left:0;width:100%} /* 样式：订单（.order-time），包含 左外边距、宽度 */
+  .page-head h1{font-size:20px} /* 样式：页面标题栏 h1（.page-head h1），包含 字号 */
+  .week-right{margin-left:0;width:100%} /* 样式：周结算（.week-right），包含 左外边距、宽度 */
+} /* 结束当前样式规则 */
+.app-copyright{text-align:center;font-size:12.5px;font-weight:700;color:#8d9891;padding:22px 12px 34px;line-height:1.5;letter-spacing:.3px} /* 样式：版权信息（.app-copyright），包含 文本对齐、字号、字重、文字颜色、内边距、行高、字间距 */
+.exp-csv-actions .btn{white-space:normal} /* 样式：exp-csv-actions 按钮（.exp-csv-actions .btn），包含 空白处理 */
+@media (max-width: 760px) { /* 响应式断点：(max-width: 760px) */
+  .export-view .data-row, .exp-csv-actions{flex-direction:column} /* 样式：导出 data-row, exp-csv-actions（.export-view .data-row, .exp-csv-actions），包含 主轴方向 */
+  .export-view .data-row .btn, .exp-csv-actions .btn{flex:none;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;line-height:1.4} /* 样式：导出 data-row 按钮, exp-csv-actions 按钮（.export-view .data-row .btn, .exp-csv-actions .btn），包含 弹性伸缩、宽度、最大宽度、盒模型计算方式、空白处理、行高 */
+  .export-view .toolbar{flex-wrap:wrap} /* 样式：导出 toolbar（.export-view .toolbar），包含 允许换行 */
+  .export-view .toolbar .seg{flex-wrap:wrap;max-width:100%} /* 样式：导出 toolbar seg（.export-view .toolbar .seg），包含 允许换行、最大宽度 */
+  .export-view .toolbar .seg button{white-space:nowrap} /* 样式：导出 toolbar seg button（.export-view .toolbar .seg button），包含 空白处理 */
+  .export-view select{max-width:100%} /* 样式：导出 select（.export-view select），包含 最大宽度 */
+} /* 结束当前样式规则 */
+/* ===== 客户模式 ===== */
+.cust-mode-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #ddd5c4;background:#faf7f0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#33443b;white-space:nowrap;flex:0 0 auto} /* 样式：客户模式按钮（.cust-mode-btn），包含 显示方式、交叉轴对齐、元素间距、边框、背景、圆角、内边距、字号、字重、文字颜色、空白处理、弹性伸缩 */
+.cust-mode-btn:hover{border-color:#1f6f54;color:#1f6f54} /* 样式：客户模式按钮:hover（.cust-mode-btn:hover），包含 边框颜色、文字颜色 */
+.cust-mode-btn.active{background:#1f6f54;border-color:#1f6f54;color:#fff} /* 样式：客户模式按钮选中态（.cust-mode-btn.active），包含 背景、边框颜色、文字颜色 */
+.cust-who{display:none;align-items:center;font-size:12.5px;font-weight:700;color:#175543;white-space:nowrap} /* 样式：客户身份（.cust-who），包含 显示方式、交叉轴对齐、字号、字重、文字颜色、空白处理 */
+.cust-who.show{display:inline-flex} /* 样式：客户身份显示（.cust-who.show），包含 显示方式 */
+body.customer-mode .nav{display:flex !important} /* 样式：body顾客 模块导航（body.customer-mode .nav），包含 显示方式 */
+body.customer-mode .nav a[data-view="settle"],body.customer-mode .nav a[data-view="export"]{display:none !important} /* 样式：body顾客 模块导航 a[data-view="settle"],body顾客 模块导航 a[data-view="export"]（body.customer-mode .nav a[data-view="settle"],body.customer-mode .nav a[data-view="export"]），包含 显示方式 */
+body.customer-mode .settings-gear,body.customer-mode .sync-btn,body.customer-mode .today{display:none !important} /* 样式：body顾客 设置齿轮,body顾客 云同步按钮,body顾客 今天日期（body.customer-mode .settings-gear,body.customer-mode .sync-btn,body.customer-mode .today），包含 显示方式 */
+.badge.self-order{background:#e4eefb;color:#1f4e8c} /* 样式：角标self-order（.badge.self-order），包含 背景、文字颜色 */
+.cust-locked{display:inline-flex;align-items:center;gap:9px;padding:7px 16px 7px 7px;border-radius:999px;border:1.5px solid #1f6f54;background:#e9f3ee;font-size:14.5px;font-weight:700;color:#175543} /* 样式：顾客（.cust-locked），包含 显示方式、交叉轴对齐、元素间距、内边距、圆角、边框、背景、字号、字重、文字颜色 */
+.cust-locked .avatar{background:#1f6f54;color:#fff} /* 样式：顾客 头像（.cust-locked .avatar），包含 背景、文字颜色 */
+.cust-login-hint{margin:-4px 0 14px} /* 样式：顾客（.cust-login-hint），包含 外边距 */
+.cust-mode-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:#e6f1eb;color:#1f6f54;font-size:12px;font-weight:700;margin-left:8px;vertical-align:middle} /* 样式：客户模式标记（.cust-mode-tag），包含 显示方式、交叉轴对齐、内边距、圆角、背景、文字颜色、字号、字重、左外边距、垂直对齐 */
+/* ===== super 账号 / 我的订单 ===== */
+.badge.who-order{background:#efe7fb;color:#5b3d99} /* 样式：角标who-order（.badge.who-order），包含 背景、文字颜色 */
+.badge.accepted{background:#e6f4ee;color:#175543} /* 样式：角标accepted（.badge.accepted），包含 背景、文字颜色 */
+.mo-row{border:1px solid #ece5d6;border-radius:12px;padding:10px 12px;margin-bottom:9px;background:#fff} /* 样式：mo-row（.mo-row），包含 边框、圆角、内边距、下外边距、背景 */
+.mo-row:last-child{margin-bottom:0} /* 样式：mo-row:last-child（.mo-row:last-child），包含 下外边距 */
+.mo-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px} /* 样式：mo-top（.mo-top），包含 显示方式、允许换行、交叉轴对齐、元素间距 */
+.mo-when{font-size:12.5px;color:#6c7870;margin-top:5px} /* 样式：mo-when（.mo-when），包含 字号、文字颜色、上外边距 */
+.mo-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px} /* 样式：mo-items（.mo-items），包含 显示方式、允许换行、元素间距、上外边距 */
+.mo-item{background:#f3efe4;border-radius:8px;padding:3px 8px;font-size:12.5px;color:#2a3a32} /* 样式：mo-item（.mo-item），包含 背景、圆角、内边距、字号、文字颜色 */
+.mo-item em{font-style:normal;color:#7b857d} /* 样式：mo-item em（.mo-item em），包含 字体风格、文字颜色 */
+.mo-total{margin-top:6px;font-size:13px;text-align:right;color:#33443b} /* 样式：mo-total（.mo-total），包含 上外边距、字号、文本对齐、文字颜色 */
+.mo-total b{color:#1f6f54;font-size:15px} /* 样式：mo-total b（.mo-total b），包含 文字颜色、字号 */
+.mo-actions{margin-top:8px;display:flex;justify-content:flex-end;gap:8px} /* 样式：mo-actions（.mo-actions），包含 上外边距、显示方式、主轴对齐、元素间距 */
+.mo-lock{margin-top:6px;text-align:right;font-size:12px;color:#98a29b} /* 样式：mo-lock（.mo-lock），包含 上外边距、文本对齐、字号、文字颜色 */
+.owner-edited-tip{margin-top:8px;background:#fff3dd;border:1px solid #f2cf8d;color:#8a5a00;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700} /* 样式：owner-edited-tip（.owner-edited-tip），包含 上外边距、背景、边框、文字颜色、圆角、内边距、字号、字重 */
+.edit-order-banner{background:#fff7e0;border:1px solid #f0dca0;color:#7a5b12;border-radius:12px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:700} /* 样式：edit-order-banner（.edit-order-banner），包含 背景、边框、文字颜色、圆角、内边距、下外边距、显示方式、交叉轴对齐、主轴对齐、元素间距、允许换行、字号、字重 */
+.fb-badge{background:#fde8e4;color:#b03a2e;border:1px solid #f3c1b8;cursor:pointer;font-weight:800} /* 样式：fb-badge（.fb-badge），包含 背景、文字颜色、边框、鼠标指针、字重 */
+.fb-badge:hover{background:#fbd9d2} /* 样式：fb-badge:hover（.fb-badge:hover），包含 背景 */
+.fb-row{border:1px solid #f3d2cc;background:#fff8f6;border-radius:10px;padding:9px 11px;margin-bottom:8px} /* 样式：fb-row（.fb-row），包含 边框、背景、圆角、内边距、下外边距 */
+.fb-row:last-child{margin-bottom:0} /* 样式：fb-row:last-child（.fb-row:last-child），包含 下外边距 */
+.fb-meta{font-size:12px;color:#8a6a64;margin-bottom:3px} /* 样式：fb-meta（.fb-meta），包含 字号、文字颜色、下外边距 */
+.fb-text{font-size:14px;color:#3a2a27;white-space:pre-wrap;word-break:break-word} /* 样式：fb-text（.fb-text），包含 字号、文字颜色、空白处理、换行规则 */
+.fb-existing{margin-top:6px;font-size:12.5px;color:#b03a2e;background:#fdf1ef;border-radius:8px;padding:5px 8px;white-space:pre-wrap;word-break:break-word} /* 样式：fb-existing（.fb-existing），包含 上外边距、字号、文字颜色、背景、圆角、内边距、空白处理、换行规则 */
+.mo-actions .btn-fb{color:#b03a2e;border-color:#f3c1b8} /* 样式：mo-actions 按钮（.mo-actions .btn-fb），包含 文字颜色、边框颜色 */
