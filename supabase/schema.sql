@@ -40,6 +40,15 @@ create table if not exists public.dishes (
   updated_at timestamptz not null default now()
 );
 
+-- 食物分类：每个分类一行，id 直接用分类名称；分类随菜品同步生成
+create table if not exists public.dish_categories (
+  id text primary key,
+  name text not null default '',
+  sort integer not null default 0,
+  raw jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.flavors (
   id text primary key,
   text text not null default '',
@@ -140,9 +149,11 @@ create index if not exists idx_orders_order_by on public.orders(order_by);
 create index if not exists idx_order_items_order on public.order_items(order_id);
 create index if not exists idx_order_feedback_order on public.order_feedback(order_id);
 create index if not exists idx_expenses_deliver on public.expenses(deliver_date);
+create index if not exists idx_dish_categories_sort on public.dish_categories(sort, name);
 
 alter table public.customers enable row level security;
 alter table public.dishes enable row level security;
+alter table public.dish_categories enable row level security;
 alter table public.flavors enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
@@ -153,9 +164,9 @@ alter table public.super_perms enable row level security;
 alter table public.history_snapshots enable row level security;
 alter table public.ledger_meta enable row level security;
 
-revoke all on table public.customers, public.dishes, public.flavors, public.orders, public.order_items, public.order_feedback, public.expenses, public.settings, public.super_perms, public.history_snapshots, public.ledger_meta from anon, authenticated;
+revoke all on table public.customers, public.dishes, public.dish_categories, public.flavors, public.orders, public.order_items, public.order_feedback, public.expenses, public.settings, public.super_perms, public.history_snapshots, public.ledger_meta from anon, authenticated;
 revoke all on sequence public.order_feedback_id_seq from anon, authenticated;
-grant all privileges on table public.customers, public.dishes, public.flavors, public.orders, public.order_items, public.order_feedback, public.expenses, public.settings, public.super_perms, public.history_snapshots, public.ledger_meta to service_role;
+grant all privileges on table public.customers, public.dishes, public.dish_categories, public.flavors, public.orders, public.order_items, public.order_feedback, public.expenses, public.settings, public.super_perms, public.history_snapshots, public.ledger_meta to service_role;
 grant usage, select on all sequences in schema public to service_role;
 
 create or replace function public.zg_order_json(p_id text) returns jsonb
@@ -181,6 +192,7 @@ language sql stable security definer set search_path = public as $$
     'exportedAt', to_char(now() at time zone 'Asia/Shanghai', 'YYYY-MM-DD"T"HH24:MI:SS.MS"+08:00"'),
     'customers', coalesce((select jsonb_agg(c.raw order by c.id) from public.customers c), '[]'::jsonb),
     'dishes', coalesce((select jsonb_agg(d.raw order by d.id) from public.dishes d), '[]'::jsonb),
+    'categories', coalesce((select jsonb_agg(c.raw order by c.sort, c.name) from public.dish_categories c), '[]'::jsonb),
     'flavors', coalesce((select jsonb_agg(f.raw order by case when (f.raw->>'sort') ~ '^[0-9]+$' then (f.raw->>'sort')::int else 2147483647 end, f.id) from public.flavors f), '[]'::jsonb),
     'orders', coalesce((select jsonb_agg(public.zg_order_json(o.id) order by o.created_at desc, o.id) from public.orders o where o.deleted_at is null), '[]'::jsonb),
     'trashOrders', coalesce((select jsonb_agg(public.zg_order_json(o.id) order by o.deleted_at desc, o.id) from public.orders o where o.deleted_at is not null), '[]'::jsonb),
@@ -190,6 +202,7 @@ language sql stable security definer set search_path = public as $$
     'summary', jsonb_build_object(
       'customers', (select count(*) from public.customers),
       'dishes', (select count(*) from public.dishes),
+      'categories', (select count(*) from public.dish_categories),
       'flavors', (select count(*) from public.flavors),
       'orders', (select count(*) from public.orders where deleted_at is null)
     )
@@ -350,6 +363,7 @@ begin
   delete from public.orders where true;
   delete from public.customers where true;
   delete from public.dishes where true;
+  delete from public.dish_categories where true;
   delete from public.flavors where true;
   delete from public.expenses where true;
   delete from public.settings where true;
@@ -366,6 +380,18 @@ begin
     insert into public.dishes(id, name, price, category, raw, updated_at)
     values (r->>'id', coalesce(r->>'name',''), coalesce(nullif(r->>'price','')::numeric, 0), coalesce(r->>'category',''), r, now());
   end loop;
+
+  -- 食物分类表：按菜品顺序提取不重复的分类名称
+  insert into public.dish_categories(id, name, sort, raw, updated_at)
+  select c.name, c.name, (row_number() over (order by c.ord) - 1)::int,
+         jsonb_build_object('id', c.name, 'name', c.name, 'sort', (row_number() over (order by c.ord) - 1)::int), now()
+  from (
+    select btrim(coalesce(d->>'category', '')) as name, min(t.ord) as ord
+    from jsonb_array_elements(coalesce(p_data->'dishes', '[]'::jsonb)) with ordinality as t(d, ord)
+    where btrim(coalesce(d->>'category', '')) <> ''
+    group by btrim(coalesce(d->>'category', ''))
+  ) c
+  order by c.ord;
 
   for r in select value from jsonb_array_elements(coalesce(p_data->'flavors', '[]'::jsonb)) loop
     if nullif(r->>'id','') is null then continue; end if;
